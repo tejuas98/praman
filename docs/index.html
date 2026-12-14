@@ -113,7 +113,7 @@
       <div>
         <div class="kicker"><b>IRYS Presents Prove &amp; Build</b> · Challenge 02</div>
         <h1>Citation receipts for legal AI.</h1>
-        <p class="lead">Praman checks every Indian case citation in an AI-assisted draft, verifies it against a judgment corpus, flags weak proposition support, and issues a <b>tamper-evident receipt</b>.</p>
+        <p class="lead">Praman checks the case citations in an AI-assisted Indian legal draft, verifies them against a judgment corpus, flags weak proposition support, and issues a <b>tamper-evident receipt</b>.</p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/tejuas98/praman">View the repo ↗</a>
           <a class="btn" href="The-Proof-Gap.pdf">Read the research (PDF)</a>
@@ -121,12 +121,12 @@
         <p class="muted" style="margin-top:18px;font-size:13px">Open source · MIT · Python 3.10+ · offline demo · <span class="tag">working first version</span></p>
       </div>
       <div class="receipt" aria-label="Example Praman citation receipt">
-        <div class="head"><div class="logo">praman<span>.</span></div><div class="status">PASS</div></div>
+        <div class="head"><div class="logo">praman<span>.</span></div><div class="status" style="color:var(--red)">FAIL</div></div>
         <div class="row"><code>2026 INSC 668</code><span class="pill ok">VERIFIED</span></div>
         <div class="row"><code>2026:BHC-AS:827</code><span class="pill ok">VERIFIED</span></div>
         <div class="row"><code>(2099) 9 SCC 481</code><span class="pill bad">NOT FOUND</span></div>
         <div class="row"><span class="muted">Proposition support</span><span class="pill warn">WEAK</span></div>
-        <div class="hash">SHA-256 · every citation. every draft. every time.<br>Receipt hash: <span style="color:var(--ink)">cba99815…c4468</span></div>
+        <div class="hash">SHA-256 · one draft. one receipt.<br>Draft hash: <span style="color:var(--ink)">cba99815…c4468</span></div>
       </div>
     </div>
   </section>
@@ -148,7 +148,7 @@
   <section id="how">
     <div class="wrap">
       <div class="kicker">02 · The gap</div>
-      <h2>Everyone is optimizing <span class="accent">generation</span>.<br>Nobody is proving the <span class="accent">citation</span>.</h2>
+      <h2>Most teams are optimizing <span class="accent">generation</span>.<br>Few are proving the <span class="accent">citation</span>.</h2>
       <p class="muted" style="max-width:760px">The unit of trust is not the document. It is the citation. Praman gives every citation its own verdict, source and note.</p>
       <div class="steps" style="margin-top:28px">
         <div class="step"><b>Extract</b><span>Find SCC, SCR, INSC, AIR, SCC OnLine and High Court neutral citations.</span></div>
@@ -174,24 +174,26 @@
           <div class="bar"><i></i><i></i><i></i></div>
           <div><span class="dim">$</span> praman demo</div>
           <div class="dim">Praman · citation receipt</div>
-          <div class="dim">Corpus: demo corpus (India, 2026) · 3 cases</div>
+          <div class="dim">Draft:  samples/draft_with_fake_citation.md</div>
+          <div class="dim">Corpus: Praman demo corpus (India, 2026) (3 cases)</div>
           <div>&nbsp;</div>
           <div><span class="ok">✓ VERIFIED</span>   2026 INSC 668</div>
-          <div class="dim">  Pooja Ramesh Singh v. J&amp;K Bank · Supreme Court (2026)</div>
           <div class="dim">  support: supported (0.68)</div>
           <div>&nbsp;</div>
           <div><span class="ok">✓ VERIFIED</span>   2026:BHC-AS:827</div>
-          <div class="dim">  Deepak v. Heart &amp; Soul Entertainment · Bombay HC (2026)</div>
           <div class="dim">  support: supported (0.62)</div>
           <div>&nbsp;</div>
           <div><span class="bad">✗ NOT FOUND</span>  (2099) 9 SCC 481</div>
-          <div class="dim">  no matching case in the verification corpus</div>
+          <div class="dim">  note: No matching case in the verification corpus.</div>
           <div>&nbsp;</div>
-          <div><span class="warn">! WEAK</span>       2026 INSC 668</div>
-          <div class="dim">  cited for a proposition the holding does not support</div>
+          <div><span class="ok">✓ VERIFIED</span>   2026 INSC 668</div>
+          <div class="dim">  support: weak (0.00)</div>
+          <div class="dim">  note: The sentence and the holding barely overlap.</div>
           <div>&nbsp;</div>
-          <div>Summary: 4 citations · 3 verified · 1 not found · 1 weak</div>
-          <div><span class="bad">Status: FAIL</span> · receipt + HTML written</div>
+          <div>Summary: 4 citations · 3 verified · 1 not found · 1 weak support</div>
+          <div><span class="bad">Status: FAIL</span></div>
+          <div class="dim">Receipt: receipts/demo.receipt.json</div>
+          <div class="dim">Report:  receipts/demo.receipt.html</div>
         </div>
         <div>
           <div class="shot"><img src="receipt-screenshot.png" alt="Praman HTML citation receipt"></div>
