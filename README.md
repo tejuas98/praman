@@ -13,6 +13,8 @@ and a hash of the receipt payload, so an edited receipt no longer validates.
 - Project page: <https://tejuas98.github.io/praman/>
 - Live demo: <https://tejuas98.github.io/praman/try.html>
 - Research: [The Proof Gap](https://tejuas98.github.io/praman/The-Proof-Gap.pdf)
+- Evidence and reviewer commands: [docs/EVIDENCE.md](docs/EVIDENCE.md)
+- Build log, including what failed: [docs/BUILD-LOG.md](docs/BUILD-LOG.md)
 
 ## Why I built it
 

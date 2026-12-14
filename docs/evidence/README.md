@@ -17,6 +17,10 @@ They were captured on macOS with Python 3.14. Run the commands from the
 repository root after `pip install -e ".[mcp]"`. Without the MCP extra, the MCP
 test module skips and the other 18 tests pass.
 
+The clean-install logs were captured at commit `be0982f` and re-run at
+`4dafb63` with the same results. Commits after `be0982f` changed docs, the
+Makefile and the browser demo, not the verifier.
+
 ## Browser demo
 
 | File | State |
