@@ -1,0 +1,41 @@
+{
+  "name": "Praman demo corpus (India, 2026)",
+  "version": "2026-12-14",
+  "note": "A tiny, hand-curated corpus for the offline demo. Production deployments should connect the Indian Kanoon API or an internal judgment database.",
+  "cases": [
+    {
+      "id": "2026-INSC-668",
+      "title": "Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd. & Anr.",
+      "court": "Supreme Court of India",
+      "year": 2026,
+      "citations": [
+        "2026 INSC 668",
+        "Civil Appeal No. 11950 of 2025"
+      ],
+      "holding": "The Supreme Court adopted a zero-tolerance approach to unverified AI-generated judicial precedents. Citing or relying on judgments without independent verification by an advocate amounts to professional misconduct. AI may assist research and drafting but cannot substitute professional responsibility, verification and application of mind.",
+      "source_url": "https://www.scconline.com/blog/post/2026/09/03/supreme-court-sets-aside-%e2%82%b9425-crore-customs-penalty-over-ai-generated-fake-citations/"
+    },
+    {
+      "id": "2026-BHC-AS-827",
+      "title": "Deepak s/o Shivkumar Bahry v. Heart & Soul Entertainment Ltd.",
+      "court": "Bombay High Court",
+      "year": 2026,
+      "citations": [
+        "2026:BHC-AS:827"
+      ],
+      "holding": "The Bombay High Court emphasized the responsibility of advocates to ensure the reliability, genuineness and existence of AI-generated legal material. AI-generated citations must be independently verified before being placed before the court.",
+      "source_url": "https://a2ztaxcorp.net/cestat-mandates-independent-verification-of-ai-assisted-legal-submissions-citing-unverified-judgments-amounts-to-professional-misconduct/"
+    },
+    {
+      "id": "2026-CESTAT-CIRC-01",
+      "title": "CESTAT Circular on verification of AI-assisted legal submissions",
+      "court": "Customs, Excise and Service Tax Appellate Tribunal",
+      "year": 2026,
+      "citations": [
+        "F. No. 01(05)/Circular/CESTAT/2026"
+      ],
+      "holding": "CESTAT directed litigants, lawyers and authorised representatives to independently verify every judgment cited in AI-assisted written submissions, synopses, paper books and lists of authorities. Citations, case numbers, dates, court names, propositions, quotations, paragraph references and subsequent judicial status must all be verified from an authentic source.",
+      "source_url": "https://a2ztaxcorp.net/cestat-mandates-independent-verification-of-ai-assisted-legal-submissions-citing-unverified-judgments-amounts-to-professional-misconduct/"
+    }
+  ]
+}

@@ -1,7 +1,12 @@
-.PHONY: install demo test bench check clean
+.PHONY: install demo test bench check browser clean
 
 install:
 	python3 -m pip install -e .
+
+browser:
+	rm -f docs/praman-*.whl
+	python3 -m pip wheel . --no-deps -w docs
+	cp corpus/index.json docs/corpus.json
 
 demo:
 	PYTHONPATH=src python3 -m praman.cli demo

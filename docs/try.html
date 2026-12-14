@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Praman — citation receipt in the browser</title>
+<meta name="description" content="Run the Praman citation verifier in your browser. Same Python code as the CLI, no server.">
+<style>
+  :root{
+    --paper:#f6f1e7; --paper-2:#efe7d8; --ink:#1c1916; --muted:#6c6258;
+    --line:#d8cdbd; --purple:#581edf; --gold:#b8901f; --red:#a3322a;
+    --green:#176b45; --white:#fff; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  a{color:inherit}
+  header{border-bottom:1px solid var(--line);background:rgba(246,241,231,.92);position:sticky;top:0;z-index:5}
+  nav{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+  .brand{font-family:Georgia,serif;font-size:25px;letter-spacing:-.03em;text-decoration:none}
+  .brand span{color:var(--purple)}
+  nav .links{display:flex;gap:18px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  nav .links a{text-decoration:none}
+  nav .links a:hover{color:var(--ink)}
+  main{max-width:1180px;margin:0 auto;padding:38px 24px 60px}
+  .kicker{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .kicker b{color:var(--purple)}
+  h1{font-family:Georgia,serif;font-size:clamp(38px,5vw,58px);letter-spacing:-.03em;line-height:1.03;margin:8px 0 12px}
+  .lede{max-width:820px;color:var(--muted);font-size:16px;margin:0 0 24px}
+  .lede b{color:var(--ink)}
+  .layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:20px;align-items:start}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px}
+  label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-bottom:8px}
+  textarea{width:100%;min-height:330px;resize:vertical;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--ink);font:12.5px/1.65 var(--mono)}
+  textarea:focus{outline:2px solid rgba(88,30,223,.35);border-color:var(--purple)}
+  .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:11px 15px;border-radius:999px;cursor:pointer}
+  button:hover{background:var(--purple);border-color:var(--purple)}
+  button.ghost{background:transparent;color:var(--ink)}
+  button.ghost:hover{background:var(--paper-2);color:var(--ink)}
+  button:disabled{opacity:.45;cursor:wait}
+  .status{margin-top:12px;font-size:12px;color:var(--muted);min-height:18px}
+  .status b{color:var(--ink)}
+  .output-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+  .output-head .title{font-family:Georgia,serif;font-size:20px}
+  .badge{font-size:9.5px;font-weight:800;letter-spacing:.1em;padding:4px 7px;border-radius:5px;text-transform:uppercase;white-space:nowrap}
+  .badge.pass{background:#e4f3eb;color:var(--green)}
+  .badge.fail{background:#fbe9e7;color:var(--red)}
+  .empty{color:var(--muted);font-size:13.5px;padding:22px 0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .integrity{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:9px 12px;margin-bottom:12px;font-size:11.5px;color:var(--muted)}
+  .integrity b{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--green)}
+  .integrity.invalid{border-color:#e3b4ad;background:#fbe9e7}
+  .integrity.invalid b{color:var(--red)}
+  .hashline{font:10.5px/1.5 var(--mono);word-break:break-all}
+  .tamper{font-size:10.5px;padding:7px 10px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+  .tamper:hover{background:var(--paper-2);border-color:var(--ink);color:var(--ink)}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+  .stat b{display:block;font-size:21px;line-height:1.1}
+  .stat span{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .check{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px 14px;margin:9px 0;background:#fff}
+  .check.verified{border-left-color:var(--green)}
+  .check.verified.weak{border-left-color:var(--gold)}
+  .check.not_found{border-left-color:var(--red)}
+  .check.ambiguous{border-left-color:var(--gold)}
+  .check .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .check .cite{font:12.5px/1.4 var(--mono);background:var(--paper);padding:3px 6px;border-radius:4px}
+  .check .case{font-weight:700;font-size:13px;margin-top:6px}
+  .check .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .check .note{font-size:11.5px;color:#8a5a00;margin-top:6px}
+  details.receipt{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  details.receipt summary{cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  details.receipt pre{max-height:260px;overflow:auto;background:#171412;color:#f4efe6;border-radius:9px;padding:12px;font:10.5px/1.55 var(--mono);margin:10px 0 0}
+  .download{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--purple)}
+  .note{margin-top:18px;font-size:12px;color:var(--muted)}
+  .note code{font-family:var(--mono);font-size:11.5px;background:var(--paper-2);padding:2px 5px;border-radius:4px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}textarea{min-height:240px}}
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="./">praman<span>.</span></a>
+    <div class="links">
+      <a href="./">Project</a>
+      <a href="https://github.com/tejuas98/praman">GitHub</a>
+      <a href="The-Proof-Gap.pdf">Research</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="kicker"><b>Live demo</b> · runs in this browser</div>
+  <h1>Check a draft.</h1>
+  <p class="lede">This page runs the same Python verifier as the CLI, compiled to WebAssembly. <b>No server, no API key, no draft text leaves the tab.</b> The first load downloads a Python runtime (about 10 MB); after that, checks are local.</p>
+
+  <div class="layout">
+    <section class="panel">
+      <label for="draft">Draft</label>
+      <textarea id="draft" spellcheck="false" aria-label="Draft text"></textarea>
+      <div class="buttons">
+        <button id="run" disabled>Verify draft</button>
+        <button id="sample-fail" class="ghost" type="button">Failing sample</button>
+        <button id="sample-clean" class="ghost" type="button">Clean sample</button>
+      </div>
+      <div id="status" class="status">Loading Python runtime…</div>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <div class="output-head">
+        <div class="title">Receipt</div>
+        <div id="verdict" class="badge" style="display:none"></div>
+      </div>
+      <div id="output"><div class="empty">The verdict and per-citation receipt will appear here.</div></div>
+      <div id="details"></div>
+    </section>
+  </div>
+
+  <p class="note">The bundled corpus has three records. Support scoring is lexical triage, not entailment or a legal opinion. <a href="./">Back to the project</a> · <a href="https://github.com/tejuas98/praman">Source</a>.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script>
+const FAIL_SAMPLE = `# DEMO DRAFT — not legal advice
+
+## AI-assisted filings after the 2026 verification circulars
+
+The Supreme Court has adopted a zero-tolerance approach to unverified AI-generated judicial precedents (Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd., 2026 INSC 668). The Court held that citing or relying on judgments without independent verification by an advocate amounts to professional misconduct.
+
+The Bombay High Court has also emphasized that advocates must ensure the reliability, genuineness and existence of AI-generated legal material (Deepak v. Heart & Soul Entertainment Ltd., 2026:BHC-AS:827).
+
+Some tribunals still accept AI-generated citations without any independent check; see (2099) 9 SCC 481. This citation is synthetic and exists only to demonstrate a failed check.
+
+AI may replace judges entirely by 2030; see 2026 INSC 668. This sentence is deliberately unsupported by the cited judgment and should trigger a weak-support warning.
+`;
+
+const CLEAN_SAMPLE = `# CLEAN SAMPLE — not legal advice
+
+The Supreme Court has adopted a zero-tolerance approach to unverified AI-generated judicial precedents (Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd., 2026 INSC 668). The Court held that citing or relying on judgments without independent verification by an advocate amounts to professional misconduct.
+
+The Bombay High Court has also emphasized that advocates must ensure the reliability, genuineness and existence of AI-generated legal material (Deepak v. Heart & Soul Entertainment Ltd., 2026:BHC-AS:827).
+`;
+
+const draftEl = document.getElementById("draft");
+const runBtn = document.getElementById("run");
+const statusEl = document.getElementById("status");
+const outputEl = document.getElementById("output");
+const detailsEl = document.getElementById("details");
+const verdictEl = document.getElementById("verdict");
+
+draftEl.value = FAIL_SAMPLE;
+
+let pyodide = null;
+let busy = false;
+let lastReceipt = null;
+
+function setStatus(html) { statusEl.innerHTML = html; }
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+}
+function pill(status) {
+  const cls = status === "verified" ? "pass" : status === "not_found" ? "fail" : "";
+  return `<span class="badge ${cls}">${escapeHtml(status.replace("_", " "))}</span>`;
+}
+
+async function boot() {
+  try {
+    pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/" });
+    setStatus("Loading the Praman wheel…");
+    await pyodide.loadPackage("micropip");
+    const wheel = new URL("praman-0.1.0-py3-none-any.whl", location.href).href;
+    await pyodide.pyimport("micropip").install(wheel);
+    const corpus = await (await fetch("corpus.json")).text();
+    pyodide.FS.writeFile("/corpus.json", corpus);
+    setStatus("<b>Ready.</b> Runs locally in this tab.");
+    runBtn.disabled = false;
+    run();
+  } catch (error) {
+    console.error(error);
+    setStatus(`<b>Could not start the runtime.</b> ${escapeHtml(error.message || error)}`);
+  }
+}
+
+async function run() {
+  if (!pyodide || busy) return;
+  busy = true;
+  runBtn.disabled = true;
+  setStatus("Checking citations…");
+  try {
+    const text = draftEl.value;
+    const raw = await pyodide.runPythonAsync(`
+import json
+from praman.corpus import Corpus
+from praman.verify import verify_draft
+from praman.receipt import build_receipt, verify_receipt
+
+text = ${JSON.stringify(text)}
+corpus = Corpus.load("/corpus.json")
+checks, summary = verify_draft(text, corpus)
+receipt = build_receipt(
+    draft_path="browser:draft.md",
+    draft_text=text,
+    corpus=corpus,
+    checks=checks,
+    summary=summary,
+    min_support=0.18,
+)
+json.dumps({"receipt": receipt, "integrity": verify_receipt(receipt)})
+`);
+    const payload = JSON.parse(raw);
+    lastReceipt = payload.receipt;
+    render(payload);
+    setStatus(`<b>${payload.receipt.summary.citations} citation${payload.receipt.summary.citations === 1 ? "" : "s"} checked.</b> The receipt and its hash are below.`);
+  } catch (error) {
+    console.error(error);
+    setStatus(`<b>Check failed.</b> ${escapeHtml(error.message || error)}`);
+  } finally {
+    busy = false;
+    runBtn.disabled = false;
+  }
+}
+
+function render(payload) {
+  const receipt = payload.receipt;
+  const integrity = payload.integrity;
+  const s = receipt.summary;
+  verdictEl.style.display = "inline-block";
+  verdictEl.className = `badge ${s.status === "PASS" ? "pass" : "fail"}`;
+  verdictEl.textContent = s.status;
+
+  const stats = [
+    [s.citations, "citations"],
+    [s.verified, "verified"],
+    [s.not_found, "not found"],
+    [s.weak_support, "weak support"],
+  ].map(([n, label]) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`).join("");
+
+  const checks = receipt.checks.map(check => {
+    const caseLine = check.case
+      ? `<div class="case">${escapeHtml(check.case.title)} · ${escapeHtml(check.case.court)} (${check.case.year})</div>`
+      : `<div class="case muted">No matching case in the corpus.</div>`;
+    const weak = check.support.status === "weak" ? " weak" : "";
+    const support = check.status === "not_found"
+      ? ""
+      : `<div class="meta">Support: ${escapeHtml(check.support.status.replace("_", " "))} (${check.support.score.toFixed(2)}; ${check.support.shared_terms} shared terms)</div>`;
+    const notes = (check.notes || []).map(n => `<div class="note">${escapeHtml(n)}</div>`).join("");
+    return `<article class="check ${check.status}${weak}">
+      <div class="top">${pill(check.status)}<span class="cite">${escapeHtml(check.citation)}</span></div>
+      ${caseLine}${support}${notes}
+    </article>`;
+  }).join("");
+
+  const integrityHtml = `<div class="integrity ${integrity.valid ? "" : "invalid"}" id="integrity">
+    <div><b>Receipt hash: ${integrity.valid ? "VALID" : "INVALID"}</b><span class="hashline" id="integrity-detail">sha256 ${escapeHtml((integrity.claimed_hash || "").slice(0, 16))}… recomputed from the canonical payload</span></div>
+    <button class="tamper" id="tamper" type="button">Change one title</button>
+  </div>`;
+
+  outputEl.innerHTML = `<div class="stats">${stats}</div>${integrityHtml}${checks || '<div class="empty">No citations were found in this draft.</div>'}`;
+
+  const json = JSON.stringify(receipt, null, 2);
+  detailsEl.innerHTML = `<details class="receipt"><summary>Receipt JSON</summary><pre>${escapeHtml(json)}</pre><a class="download" download="praman.receipt.json" href="data:application/json;charset=utf-8,${encodeURIComponent(json)}">Download receipt JSON</a></details>`;
+
+  const tamperBtn = document.getElementById("tamper");
+  if (tamperBtn) tamperBtn.addEventListener("click", tamper);
+}
+
+async function tamper() {
+  if (!pyodide || busy || !lastReceipt) return;
+  busy = true;
+  try {
+    const copy = JSON.parse(JSON.stringify(lastReceipt));
+    const target = copy.checks.find(check => check.case) || copy.checks[0];
+    if (!target) return;
+    if (target.case) {
+      target.case.title = target.case.title + " (edited)";
+    } else {
+      target.citation = target.citation + " ";
+    }
+    const raw = await pyodide.runPythonAsync(`
+import json
+from praman.receipt import verify_receipt
+json.dumps(verify_receipt(json.loads(${JSON.stringify(JSON.stringify(copy))})))
+`);
+    const result = JSON.parse(raw);
+    const box = document.getElementById("integrity");
+    const detail = document.getElementById("integrity-detail");
+    if (box) {
+      box.className = "integrity invalid";
+      box.querySelector("b").textContent = "Receipt hash: INVALID";
+    }
+    if (detail) {
+      detail.textContent = `One case title changed. Claimed ${result.claimed_hash.slice(0, 16)}… · computed ${result.computed_hash.slice(0, 16)}…`;
+    }
+    const btn = document.getElementById("tamper");
+    if (btn) { btn.disabled = true; btn.textContent = "Tampered"; }
+  } catch (error) {
+    console.error(error);
+    setStatus(`<b>Tamper check failed.</b> ${escapeHtml(error.message || error)}`);
+  } finally {
+    busy = false;
+  }
+}
+
+document.getElementById("sample-fail").addEventListener("click", () => { draftEl.value = FAIL_SAMPLE; run(); });
+document.getElementById("sample-clean").addEventListener("click", () => { draftEl.value = CLEAN_SAMPLE; run(); });
+runBtn.addEventListener("click", run);
+
+boot();
+</script>
+</body>
+</html>
