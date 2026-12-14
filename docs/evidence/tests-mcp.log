@@ -1,0 +1,32 @@
+$ .venv/bin/python -m unittest discover -s tests -v
+test_gate_passes (test_benchmark.BenchmarkGateTests.test_gate_passes) ... ok
+test_no_support_false_positives (test_benchmark.BenchmarkGateTests.test_no_support_false_positives) ... ok
+test_no_verification_false_accepts (test_benchmark.BenchmarkGateTests.test_no_verification_false_accepts) ... ok
+test_probes_are_recorded (test_benchmark.BenchmarkGateTests.test_probes_are_recorded) ... ok
+test_tampering_is_rejected (test_benchmark.BenchmarkGateTests.test_tampering_is_rejected) ... ok
+test_clean_draft_exits_zero (test_cli.CliTests.test_clean_draft_exits_zero) ... ok
+test_fake_citation_exits_one (test_cli.CliTests.test_fake_citation_exits_one) ... ok
+test_verify_receipt_accepts_untampered (test_cli.CliTests.test_verify_receipt_accepts_untampered) ... ok
+test_verify_receipt_rejects_tampered (test_cli.CliTests.test_verify_receipt_rejects_tampered) ... ok
+test_empty_draft_is_rejected (test_mcp_server.McpServerTests.test_empty_draft_is_rejected) ... ok
+test_list_cases_tool (test_mcp_server.McpServerTests.test_list_cases_tool) ... ok
+test_tools_are_registered (test_mcp_server.McpServerTests.test_tools_are_registered) ... ok
+test_verify_citation_tool (test_mcp_server.McpServerTests.test_verify_citation_tool) ... ok
+test_verify_draft_tool (test_mcp_server.McpServerTests.test_verify_draft_tool) ... ok
+test_verify_receipt_tool_accepts_untampered_receipt (test_mcp_server.McpServerTests.test_verify_receipt_tool_accepts_untampered_receipt) ... ok
+test_verify_receipt_tool_rejects_tampering (test_mcp_server.McpServerTests.test_verify_receipt_tool_rejects_tampering) ... ok
+test_extract (test_praman.CitationTests.test_extract) ... ok
+test_manu_extraction (test_praman.CitationTests.test_manu_extraction) ... ok
+test_normalize (test_praman.CitationTests.test_normalize) ... ok
+test_corpus_loads (test_praman.VerificationTests.test_corpus_loads) ... ok
+test_receipt_integrity (test_praman.VerificationTests.test_receipt_integrity) ... ok
+test_receipt_integrity_check (test_praman.VerificationTests.test_receipt_integrity_check) ... ok
+test_single_shared_entity_is_not_support (test_praman.VerificationTests.test_single_shared_entity_is_not_support) ... ok
+test_support_score (test_praman.VerificationTests.test_support_score) ... ok
+test_verify_summary (test_praman.VerificationTests.test_verify_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.009s
+
+OK
+exit code: 0

@@ -1,0 +1,17 @@
+$ praman verify-receipt receipts/demo.receipt.json
+Receipt: pr-47d929af5b7b
+Status:  FAIL
+Summary: 4 citations · 3 verified · 1 not found · 1 weak support
+Integrity: VALID
+Hash:    43fa36b4b29edb0ba294b8f03629a92989962b2a70ac54e3d2a072aa3352723f
+exit code: 0
+
+$ sed -i "" "s/Pooja Ramesh Singh/Altered Title/" receipts/tampered.receipt.json
+$ praman verify-receipt receipts/tampered.receipt.json
+Receipt: pr-47d929af5b7b
+Status:  FAIL
+Summary: 4 citations · 3 verified · 1 not found · 1 weak support
+Integrity: INVALID
+Claimed:  43fa36b4b29edb0ba294b8f03629a92989962b2a70ac54e3d2a072aa3352723f
+Computed: 7b9a8c8ddb3f32016a141b37355fe674c1de4a5051551cbf0df80aed7ad9eee1
+exit code: 1

@@ -89,15 +89,26 @@ README says the support score is a triage signal and not entailment.
 ### Demo video
 
 The first cut was a motion-graphics explainer with a synthetic voice. It showed
-the claims but not the tool running. Replaced it with a 38-second screen
-recording of the actual CLI: version, the failing draft, exit code 1, the clean
-draft, exit code 0. The commands and output are real; the exit codes are the
-ones the CLI returns. The title cards and caption strip are static, and there is
-no voice-over.
+the claims but not the tool running. I replaced it with a screen recording of the
+actual CLI, then extended that recording after comparing it with the Innodata
+finalists, whose demos were three to nine minutes and showed the failure cases,
+not just the happy path.
+
+The current cut is 87 seconds, in five segments: the failing draft and exit code
+1, a valid receipt hash, the same receipt after one field is edited (invalid,
+exit code 1), the clean draft and exit code 0, the MCP tool called over the stdio
+transport, and the benchmark gate. The commands and output are real; the exit
+codes are the ones the CLI returns. The title cards and caption strips are
+static, and there is no voice-over.
+
+Adding the receipt check also exposed a gap: `verify_receipt` existed as a
+library function and an MCP tool, but not as a CLI command. There is now a
+`praman verify-receipt` command and two tests, so the tamper check in the video
+is a command a reviewer can run.
 
 The research video was retired for the same reason. It had been rendered from
 the six-page deck and still showed the old cover badge and `01/06` numbering.
-Challenge 01 is carried by the seven-page PDF instead of a synthetic-voice cut.
+Challenge 01 is carried by the nine-page PDF instead of a synthetic-voice cut.
 
 I also fixed the site cover card, which showed `PASS` beside a not-found
 citation and weak support. It now shows `FAIL`, and the hash is labelled as the

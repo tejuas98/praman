@@ -16,7 +16,17 @@ support, and `Status: FAIL`. It writes `receipts/demo.receipt.json` and
 `receipts/demo.receipt.html`.
 
 `praman check ... --fail-on-unverified` returns exit code 1 on that draft and
-exit code 0 on `samples/draft_clean.md`.
+exit code 0 on `samples/draft_clean.md`. `praman demo --fail-on-unverified` does
+the same for the bundled demo.
+
+A receipt can be checked after it changes hands:
+
+```bash
+praman verify-receipt receipts/demo.receipt.json
+```
+
+It returns 0 when the canonical payload still matches the stored SHA-256 and 1
+after any field is edited. `tests/test_cli.py` covers both paths.
 
 ## 2. Tests
 
@@ -24,10 +34,10 @@ exit code 0 on `samples/draft_clean.md`.
 python -m unittest discover -s tests -v
 ```
 
-23 tests pass with the MCP extra installed. Without the extra, the test module
-that imports `mcp` skips as one module and the other 16 tests pass. The suite
-includes regression tests for the support-scoring bug and MANU citation
-extraction.
+25 tests pass with the MCP extra installed. Without the extra, the test module
+that imports `mcp` skips as one module and the other 18 tests pass. The suite
+includes regression tests for the support-scoring bug, MANU citation extraction,
+and receipt tampering.
 
 ## 3. Benchmark
 
@@ -118,16 +128,29 @@ repository.
 
 ## 8. Demo video
 
-<https://tejuas98.github.io/praman/praman-demo-v3.mp4> — 38 seconds, 1440×902,
-H.264. It shows the failing draft, exit code 1, the clean draft and exit code 0.
+<https://tejuas98.github.io/praman/praman-demo-v4.mp4> — 87 seconds, 1440×902,
+H.264, silent. Five real terminal runs: the failing draft and exit code 1, a
+valid receipt hash, the same receipt after a one-field edit (invalid, exit code
+1), the clean draft and exit code 0, the receipt tool called over the MCP stdio
+transport, and the benchmark gate.
+
 The recording was made with VHS from a real terminal run. There is no synthetic
 voice and no mock terminal; the commands, output and exit codes are the ones in
-the video.
+the video. The earlier narrated cut, the six-page research video and the
+38-second clip have been removed from the site.
 
-The earlier narrated cut and the six-page research video have been removed from
-the site.
+## 9. Captured transcripts
 
-## 9. What is not claimed
+`docs/evidence/` has terminal transcripts from this tree:
+
+- `demo.log` — the demo and its exit code.
+- `tests-mcp.log` — the full suite with the MCP extra.
+- `benchmark.log` — the benchmark gate and fixture counts.
+- `receipt-tamper.log` — a valid receipt, one edited field, and exit code 1.
+
+They are text, not screenshots, so a reviewer can diff them against a local run.
+
+## 10. What is not claimed
 
 - Praman is not a complete citator. The bundled corpus has three records.
 - A verified citation is not proof that the cited paragraph supports the

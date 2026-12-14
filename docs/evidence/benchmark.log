@@ -1,0 +1,12 @@
+$ python3 benchmark/run_benchmark.py
+Praman benchmark
+  extraction F1:              100.00%  (20 cases)
+  verification accuracy:      100.00%  (9 cases)
+  support accuracy:           100.00%  (12 cases)
+  tamper rejection:           100.00%  (10 mutations)
+  ambiguity detection:        100.00%  (1 case)
+  deterministic verdicts:     True
+  known limits:               3 probes (not gated)
+  gate:                       PASS
+  results:                    benchmark/results.json
+exit code: 0

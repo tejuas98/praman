@@ -74,6 +74,15 @@ praman check path/to/draft.md \
 The `--fail-on-unverified` flag returns exit code 1 when any citation is not
 found or is ambiguous. That is the CI gate.
 
+A receipt can be checked after it leaves the tool:
+
+```bash
+praman verify-receipt receipts/draft.receipt.json
+```
+
+It recomputes the SHA-256 over the canonical receipt payload and returns exit
+code 1 if any field has changed.
+
 Current demo output:
 
 ```text
@@ -214,6 +223,12 @@ call.
 ```bash
 pip install -e ".[mcp]"
 praman-mcp
+```
+
+To see a real client start the server over stdio and call two tools:
+
+```bash
+python examples/mcp_receipt_demo.py
 ```
 
 Register it with Claude Code:
