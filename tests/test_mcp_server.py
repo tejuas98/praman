@@ -4,7 +4,10 @@ import json
 import unittest
 from pathlib import Path
 
-from praman import mcp_server
+try:
+    from praman import mcp_server
+except ModuleNotFoundError as exc:  # optional extra not installed
+    raise unittest.SkipTest('install the MCP extra: pip install -e ".[mcp]"') from exc
 
 ROOT = Path(__file__).resolve().parents[1]
 
