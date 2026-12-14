@@ -53,6 +53,8 @@ the browser. It downloads a Python runtime once (about 10 MB), then checks are
 local. The page builds a receipt and lets you edit one case title to see the
 receipt hash fail.
 
+[![Browser demo: 4 citations, 3 verified, 1 not found, 1 weak support, FAIL](docs/browser-demo.png)](https://tejuas98.github.io/praman/try.html)
+
 Or run the CLI. Requires Python 3.10 or newer; the offline demo uses only the
 standard library.
 
