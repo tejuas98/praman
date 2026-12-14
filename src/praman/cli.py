@@ -112,8 +112,8 @@ def cmd_demo(args: argparse.Namespace) -> int:
         return 2
     return cmd_check(
         argparse.Namespace(
-            draft=str(sample),
-            corpus=str(corpus),
+            draft="samples/draft_with_fake_citation.md",
+            corpus="corpus/index.json",
             out="receipts/demo.receipt.json",
             html="receipts/demo.receipt.html",
             min_support=0.18,

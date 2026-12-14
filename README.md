@@ -94,7 +94,7 @@ Corpus: Praman demo corpus (India, 2026) (3 cases)
 
 ✓ VERIFIED   2026 INSC 668
   support: weak (0.00)
-  note: The cited sentence shares little vocabulary with the case holding. Read the cited paragraph before filing.
+  note: The sentence and the holding barely overlap. Read the cited paragraph before filing.
 
 Summary: 4 citations · 3 verified · 1 not found · 1 weak support
 Status:  FAIL
