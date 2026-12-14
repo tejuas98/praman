@@ -24,9 +24,10 @@ exit code 0 on `samples/draft_clean.md`.
 python -m unittest discover -s tests -v
 ```
 
-23 tests pass with the MCP extra installed. Without the extra, the six MCP
-tests skip and the rest pass. The suite includes regression tests for the
-support-scoring bug and MANU citation extraction.
+23 tests pass with the MCP extra installed. Without the extra, the test module
+that imports `mcp` skips as one module and the other 16 tests pass. The suite
+includes regression tests for the support-scoring bug and MANU citation
+extraction.
 
 ## 3. Benchmark
 
