@@ -89,9 +89,10 @@
 </header>
 
 <main>
+  <noscript><p class="note">The live demo needs JavaScript. <a href="praman-demo-v4.mp4">Watch the 87-second recording</a> or <a href="./">read the project page</a>.</p></noscript>
   <div class="kicker"><b>Live demo</b> · runs in this browser</div>
   <h1>Check a draft.</h1>
-  <p class="lede">This page runs the same Python verifier as the CLI, compiled to WebAssembly. <b>No server, no API key, no draft text leaves the tab.</b> The first load downloads a Python runtime (about 10 MB); after that, checks are local.</p>
+  <p class="lede">This page runs the same Python package as the CLI, on a Python runtime compiled to WebAssembly. <b>No server, no API key, no draft text leaves the tab.</b> The first load downloads a Python runtime (about 10 MB); after that, checks are local.</p>
 
   <div class="layout">
     <section class="panel">
@@ -176,7 +177,7 @@ async function boot() {
     run();
   } catch (error) {
     console.error(error);
-    setStatus(`<b>Could not start the runtime.</b> ${escapeHtml(error.message || error)}`);
+    setStatus(`<b>Could not start the runtime.</b> ${escapeHtml(error.message || error)} <a href="praman-demo-v4.mp4">Watch the recording instead.</a>`);
   }
 }
 
