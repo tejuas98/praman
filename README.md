@@ -1,50 +1,51 @@
 # Praman
 
-**Citation receipts for AI-assisted legal drafting.**
+Praman (प्रमाण, "proof") checks the case citations in an AI-assisted Indian
+legal draft and writes a receipt you can attach to the matter file or use as a
+CI gate.
 
-Praman checks every case citation in a legal draft, verifies it against a judgment corpus, flags weak proposition support, and issues a tamper-evident receipt. It is the proof layer between an AI draft and a court filing.
+It extracts citations, verifies them against a local judgment corpus, scores
+whether the cited sentence looks supported by the case holding, and records the
+result in JSON and HTML. The JSON receipt carries a SHA-256 hash of the draft
+and a hash of the receipt payload, so an edited receipt no longer validates.
 
-```text
-✓ VERIFIED   2026 INSC 668      Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd.
-✗ NOT FOUND  (2099) 9 SCC 481   No matching case in the verification corpus.
-✓ VERIFIED   2026:BHC-AS:827    Deepak v. Heart & Soul Entertainment Ltd.
-```
+Repo: https://github.com/tejuas98/praman  
+Demo: https://tejuas98.github.io/praman/  
+Research: [The Proof Gap](https://tejuas98.github.io/praman/The-Proof-Gap.pdf)
 
-> **Praman** (प्रमाण) means proof or evidence. The name is the product: not another legal chatbot, but a receipt for the citations a chatbot produces.
+## Why I built it
 
-![Praman citation receipt](docs/receipt-screenshot.png)
+In *Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd.*, 2026 INSC 668, the
+Supreme Court treated reliance on unverified AI-generated precedents as
+professional misconduct. In September 2026 the Court set aside a ₹425.27 crore
+customs penalty order that rested on AI-generated fake citations. On 30
+November 2026, CESTAT issued Circular F. No. 01(05)/Circular/CESTAT/2026
+requiring independent verification of every judgment cited in AI-assisted
+submissions.
 
-**Demo:** [79-second walkthrough](https://tejuas98.github.io/praman/) · **Research:** [The Proof Gap (PDF)](https://tejuas98.github.io/praman/The-Proof-Gap.pdf) · **Site:** [tejuas98.github.io/praman](https://tejuas98.github.io/praman/)
+A plausible citation can survive a read-through and still fail in court. Legal
+AI tools are good at producing the paragraph. Praman checks the part that gets
+a lawyer sanctioned.
 
----
+## What works today
 
-## Why now
+- Citation extraction for SCC, SCR, SCC OnLine, INSC, AIR, High Court neutral
+  citations and MANU citations.
+- Exact citation lookup against a local JSON corpus, with an ambiguous-citation
+  path for duplicate records.
+- Lexical support scoring between the citing sentence and the case holding.
+  The score is a triage signal, not a legal conclusion.
+- JSON and HTML receipts with draft and payload hashes.
+- A CLI that exits non-zero on an unverified citation.
+- An optional MCP server with four tools.
+- An offline bridge from an Irys Stateful Swarms output file to a receipt and a
+  blackboard entry.
+- A committed benchmark with a pass/fail gate and a separate list of known
+  failures.
 
-India's courts have moved from *"AI can draft"* to *"prove every citation."*
+## Try it
 
-- **2 July 2026** — In *Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd.*, 2026 INSC 668, the Supreme Court adopted a zero-tolerance approach to unverified AI-generated precedents and said that citing judgments without independent verification by an advocate amounts to professional misconduct.
-- **September 2026** — The Supreme Court set aside a **₹425.27 crore** customs penalty order built on AI-generated fake citations, observing that AI may assist adjudication but can never substitute it.
-- **30 November 2026** — CESTAT issued Circular **F. No. 01(05)/Circular/CESTAT/2026**, requiring independent verification of every judgment cited in AI-assisted written submissions, synopses, paper books and lists of authorities — including citations, case numbers, dates, propositions, quotations, paragraph references and subsequent judicial status.
-- **December 2026** — India's courts carry **more than 5.64 crore pending cases**. The pressure to use AI is real. So is the liability.
-
-Legal AI tools have solved generation. They have not solved **proof**. That is the gap Praman fills.
-
----
-
-## What it does
-
-1. **Extracts** Indian case citations from a Markdown or text draft — SCC, SCR, INSC, AIR, SCC OnLine and High Court neutral citations.
-2. **Verifies existence and metadata** against a local corpus or the Indian Kanoon API.
-3. **Scores proposition support** between the citing sentence and the case holding summary, and flags weak matches for human review.
-4. **Issues a receipt** — a JSON record with a SHA-256 hash of the draft, a per-citation verdict, and a human-readable HTML report.
-
-The receipt is designed to be attached to a matter file, pasted into a review note, or used as a CI gate: if a citation cannot be verified, the build fails.
-
----
-
-## Quickstart
-
-Requires Python 3.10+. No third-party dependencies for the offline demo.
+Requires Python 3.10 or newer. The offline demo uses only the standard library.
 
 ```bash
 git clone https://github.com/tejuas98/praman.git
@@ -56,7 +57,9 @@ pip install -e .
 praman demo
 ```
 
-The demo reads `samples/draft_with_fake_citation.md`, checks it against `corpus/index.json`, writes `receipts/demo.receipt.json` and `receipts/demo.receipt.html`, and exits non-zero if `--fail-on-unverified` is set.
+`praman demo` checks `samples/draft_with_fake_citation.md` against
+`corpus/index.json`, writes `receipts/demo.receipt.json` and
+`receipts/demo.receipt.html`, and prints the result.
 
 Check your own draft:
 
@@ -68,7 +71,10 @@ praman check path/to/draft.md \
   --fail-on-unverified
 ```
 
-Example output:
+The `--fail-on-unverified` flag returns exit code 1 when any citation is not
+found or is ambiguous. That is the CI gate.
+
+Current demo output:
 
 ```text
 Praman · citation receipt
@@ -96,23 +102,29 @@ Receipt: receipts/demo.receipt.json
 Report:  receipts/demo.receipt.html
 ```
 
----
-
 ## How it works
 
 ```text
 draft.md
-   │
-   ├── extract citations (regex, Indian reporter formats)
-   ├── normalize (year | reporter | court | number)
-   ├── look up in corpus / Indian Kanoon
-   ├── score proposition support (lexical overlap v1)
-   └── write JSON receipt + HTML report
+   |
+   +-- extract citations (regex, Indian reporter formats)
+   +-- normalize (year | reporter | court | number)
+   +-- look up in corpus or Indian Kanoon
+   +-- score proposition support (lexical overlap v1)
+   +-- write JSON receipt + HTML report
 ```
 
-The core is deliberately small and inspectable. There is no hidden model call in the verification path. The support score is a **triage signal**, not a legal conclusion: it tells a reviewer where to look first.
+The verification path is deterministic. There is no model call between the
+draft and the verdict. The support score is lexical overlap between the cited
+sentence and a human-written holding summary. It requires at least two shared
+content terms before it returns a non-zero score, so a shared court name alone
+does not count as support.
 
-### Receipt schema
+A verified citation means the citation exists in the supplied corpus with
+matching metadata. It does not mean the cited paragraph supports the sentence
+in the draft. That is why every receipt carries a limits section.
+
+## Receipt format
 
 ```json
 {
@@ -120,6 +132,11 @@ The core is deliberately small and inspectable. There is no hidden model call in
   "receipt_id": "pr-...",
   "draft": { "path": "...", "sha256": "..." },
   "corpus": { "name": "...", "cases": 3 },
+  "policy": {
+    "min_support_score": 0.18,
+    "min_support_shared_terms": 2,
+    "support_method": "lexical-overlap-v1"
+  },
   "summary": {
     "citations": 4,
     "verified": 3,
@@ -132,55 +149,107 @@ The core is deliberately small and inspectable. There is no hidden model call in
       "citation": "2026 INSC 668",
       "status": "verified",
       "case": { "title": "...", "court": "...", "year": 2026 },
-      "metadata_match": true,
-      "support": { "score": 0.68, "status": "supported" }
+      "support": { "score": 0.68, "shared_terms": 8, "status": "supported" }
     }
   ],
   "integrity": { "algorithm": "sha256", "hash": "..." }
 }
 ```
 
-The `integrity.hash` is the SHA-256 of the canonical receipt payload. It makes the receipt tamper-evident. It is **not** a cryptographic signature or a legal seal.
+`integrity.hash` is the SHA-256 of the canonical receipt payload. It makes a
+receipt tamper-evident. It is not a cryptographic signature and it is not a
+legal seal. `praman_verify_receipt` recomputes the hash without trusting the
+stored value.
 
----
+## Evidence
 
-## Corpus format
+`benchmark/RESULTS.md` has the full run. The current fixture set:
 
-`corpus/index.json` is intentionally simple:
+| Check | Result | Fixtures |
+|---|---:|---:|
+| Citation extraction F1 | 100.00% | 20 |
+| Verification case accuracy | 100.00% | 9 |
+| Support accuracy | 100.00% | 12 |
+| Tamper rejection | 100.00% | 10 |
+| Ambiguity detection | 100.00% | 1 |
 
-```json
-{
-  "name": "My matter corpus",
-  "cases": [
-    {
-      "id": "2026-INSC-668",
-      "title": "Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd. & Anr.",
-      "court": "Supreme Court of India",
-      "year": 2026,
-      "citations": ["2026 INSC 668", "Civil Appeal No. 11950 of 2025"],
-      "holding": "Short, human-written summary of the relevant holding.",
-      "source_url": "https://..."
-    }
-  ]
-}
-```
+These are hand-written conformance fixtures, not a random sample of Indian
+judgments. Passing means the mechanism behaves as specified on these inputs. It
+does not mean Praman is a complete citator.
 
-For a production deployment, populate the corpus from your judgment database, a matter-specific set of authorities, or the Indian Kanoon API.
+The benchmark also records three probes that v1 fails:
 
----
+- a semantic paraphrase with little lexical overlap;
+- a citation split across a line break;
+- an OCR'd year (`2O26` instead of `2026`).
 
-## Optional: Indian Kanoon API
+Those failures are in `benchmark/RESULTS.md` and are the reason the roadmap
+starts with PDF/DOCX normalization and entailment, not with more marketing.
 
-Praman ships a minimal client for the [Indian Kanoon API](https://api.indiankanoon.org/documentation/). It is optional; the demo runs offline.
+Run it:
 
 ```bash
-export INDIAN_KANOON_API_TOKEN="your-token"
-praman lookup "2026 INSC 668"
+python benchmark/run_benchmark.py
 ```
 
-Indian Kanoon offers ₹500 of free API credit at signup and free monthly credit for verified non-commercial use. Attribution is required by its terms. Praman does not bundle or redistribute Indian Kanoon content.
+The runner writes `benchmark/results.json`, writes
+`benchmark/RESULTS.md`, and exits 1 if a threshold is missed. It uses only the
+standard library.
 
----
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The suite covers citation normalization, extraction, verification summaries,
+support scoring, receipts, CLI exit codes, the benchmark gate and the MCP
+tools. The MCP tests skip cleanly when the optional extra is not installed.
+
+## MCP server
+
+The optional MCP server lets an agent request a citation receipt as a tool
+call.
+
+```bash
+pip install -e ".[mcp]"
+praman-mcp
+```
+
+Register it with Claude Code:
+
+```bash
+claude mcp add praman -- praman-mcp
+```
+
+| Tool | What it does |
+|---|---|
+| `praman_verify_draft` | Verify every citation in a draft and return a receipt. |
+| `praman_verify_citation` | Verify one citation, optionally against a proposition. |
+| `praman_list_cases` | List the cases in the verification corpus. |
+| `praman_verify_receipt` | Recompute a receipt's SHA-256 integrity hash. |
+
+## Irys Stateful Swarms
+
+Praman can sit after an Irys stateful swarm: the swarm writes the draft, Praman
+checks the citations, and the receipt goes back onto the blackboard as an
+entry.
+
+```bash
+claude mcp add blackboard -- npx @iqidis/blackboard-mcp
+claude mcp add praman -- praman-mcp
+```
+
+The offline bridge is in `integrations/irys-stateful-swarms/`:
+
+```bash
+python integrations/irys-stateful-swarms/verify_swarm_output.py \
+    results/my-task/memo.md
+```
+
+It writes the receipt plus a `*.blackboard-entries.json` file for
+`irys_add_entries`. The integration is optional. Praman does not depend on the
+Irys repository at runtime.
 
 ## Use it as a CI gate
 
@@ -200,102 +269,90 @@ jobs:
       - run: praman check drafts/memo.md --corpus corpus/index.json --fail-on-unverified
 ```
 
-This is the "tests for citations" idea: a legal draft should not merge with an unverified authority.
+This is the "tests for citations" idea: a legal draft should not merge with an
+unverified authority.
 
----
+There is no first-party workflow file in this repository yet. The local `gh`
+token does not have the `workflow` scope, so GitHub rejects a pushed workflow
+file. The sample above is the file I would add.
 
-## Use it from any agent (MCP)
+## Corpus format
 
-Praman ships an optional Model Context Protocol server, so Claude Code, Codex or
-any MCP-capable agent can request a citation receipt as a tool call. It supports
-both the `mcp` 1.x `FastMCP` API and the 2.x `MCPServer` API.
-
-```bash
-pip install -e ".[mcp]"
-praman-mcp
+```json
+{
+  "name": "My matter corpus",
+  "cases": [
+    {
+      "id": "2026-INSC-668",
+      "title": "Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd. & Anr.",
+      "court": "Supreme Court of India",
+      "year": 2026,
+      "citations": ["2026 INSC 668", "Civil Appeal No. 11950 of 2025"],
+      "holding": "Short, human-written summary of the relevant holding.",
+      "source_url": "https://..."
+    }
+  ]
+}
 ```
 
-Register it with Claude Code:
+For a production deployment, populate the corpus from a judgment database, a
+matter-specific set of authorities, or the Indian Kanoon API. The bundled
+corpus has three records and exists to make the demo runnable offline.
+
+## Indian Kanoon
+
+The optional client is a small wrapper around the Indian Kanoon API.
 
 ```bash
-claude mcp add praman -- praman-mcp
+export INDIAN_KANOON_API_TOKEN="your-token"
+praman lookup "2026 INSC 668"
 ```
 
-Tools:
-
-| Tool | What it does |
-|---|---|
-| `praman_verify_draft` | Verify every citation in a draft and return a receipt. |
-| `praman_verify_citation` | Verify one citation, optionally against a proposition. |
-| `praman_list_cases` | List the cases in the verification corpus. |
-| `praman_verify_receipt` | Recompute a receipt's SHA-256 integrity hash. |
-
-### Works with Irys Stateful Swarms
-
-Praman is designed to sit **after** a stateful swarm. Irys's `irys-state` server
-holds the source-grounded analysis; Praman verifies the citations in the draft
-that comes out of it and returns a receipt that can go back onto the blackboard
-as an entry.
-
-```bash
-# Irys blackboard state
-claude mcp add blackboard -- npx @iqidis/blackboard-mcp
-
-# Praman citation receipts
-claude mcp add praman -- praman-mcp
-```
-
-There is also an offline bridge in
-[`integrations/irys-stateful-swarms/`](integrations/irys-stateful-swarms/):
-
-```bash
-python integrations/irys-stateful-swarms/verify_swarm_output.py \
-    results/my-task/memo.md
-```
-
-It writes the receipt plus a `*.blackboard-entries.json` file that can be passed
-directly to `irys_add_entries`. The integration is optional; Praman has no
-runtime dependency on the Irys repository.
-
----
-
-## Design principles
-
-- **Proof, not prose.** The output is a checkable artifact, not another summary.
-- **Human in the loop.** A verified citation is not a guarantee that the cited paragraph supports the proposition. Praman flags; a lawyer decides.
-- **Small surface area.** The verification path is deterministic and dependency-free. Optional adapters are isolated.
-- **Attribution by default.** Every case record carries a source URL.
+Indian Kanoon offers free API credit at signup and free monthly credit for
+verified non-commercial use. Attribution is required by its terms. Praman does
+not bundle or redistribute Indian Kanoon content.
 
 ## Limits
 
-- The bundled corpus is a **demo** with three records. It is not a substitute for a complete judgment database.
-- Proposition support is **lexical overlap v1**. It will miss paraphrases and can be fooled by shared vocabulary. A lawyer must read the cited paragraph.
-- Citation extraction is tuned for common Indian reporter formats. It does not yet parse every state reporter or unreported order.
-- Praman is **not legal advice** and does not create an advocate-client relationship.
+- The bundled corpus is a demo with three records. It is not a citator.
+- Support scoring is lexical overlap v1. It will miss paraphrases and can be
+  fooled by shared topic vocabulary. The benchmark records one paraphrase it
+  misses.
+- Citation extraction is tuned for common Indian reporter formats. It does not
+  parse every state reporter, unreported order, PDF line break or OCR error.
+- A verified citation is not a guarantee that the cited paragraph supports the
+  proposition. A lawyer still has to read the paragraph.
+- Praman is not legal advice and does not create an advocate-client
+  relationship.
 
-## Roadmap
+## Repo map
 
-- [ ] DOCX and PDF ingestion with paragraph-level citation mapping
-- [ ] Indian Kanoon bulk verification with rate-limit-aware caching
-- [ ] LLM-assisted proposition entailment, with a deterministic fallback
-- [ ] Matter-level receipt ledger (append-only, hash-chained)
-- [ ] Irys Long-Context API adapter for matter-wide consistency checks
-- [x] MCP server so any agent can request a citation receipt
+```text
+src/praman/                  CLI, extractor, corpus, verifier, receipts, MCP
+benchmark/                   fixtures, runner, results, thresholds
+corpus/index.json            three-record demo corpus
+samples/                     clean and fake-citation drafts
+integrations/                Irys Stateful Swarms bridge
+docs/BUILD-LOG.md            bugs found and decisions made
+docs/index.html              project site
+tests/                       unittest suite
+```
 
-## Why Irys
+## Build notes
 
-Irys describes its platform as *"finished, verifiable work"* with *"checks before it goes out."* Praman is a concrete implementation of that sentence for the highest-stakes sentence in legal work: the citation. It can sit beside Irys as a verification layer, not compete with it.
+I built Praman with an AI coding agent (OpenCode with DeepSeek V4.1 Flash) for
+the IRYS Presents Prove & Build Olympiad. The AI wrote code and prose; the
+verification path stayed deterministic, and every claim in the README has a
+fixture, test or source behind it.
 
-Praman also ships `praman-mcp`, so the same agent that writes the draft can request a citation receipt as a tool call. The `integrations/irys-stateful-swarms/` bridge turns a Stateful Swarms output into a receipt plus a blackboard-ready entry.
-
----
+The first commit is the prototype in one pass. Later commits are the hardening:
+the support-scoring bug, MANU support, the benchmark, the receipt verifier and
+the demo. `docs/BUILD-LOG.md` has the details, including the parts that do not
+work yet.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-## Author
-
-Built by **Tejas Kashinath Jaware** for the **IRYS Presents Prove & Build** Olympiad, December 2026.
-
-`#ProveItWithIRYS`
+Built by Tejas Kashinath Jaware for the IRYS Presents Prove & Build Olympiad,
+December 2026. `#ProveItWithIRYS`

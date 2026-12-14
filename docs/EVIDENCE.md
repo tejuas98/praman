@@ -1,0 +1,127 @@
+# Evidence
+
+This file lists what a reviewer can check without trusting the README.
+
+## 1. Clean install
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+praman demo
+```
+
+Expected: the demo prints three verified citations, one not found, one weak
+support, and `Status: FAIL`. It writes `receipts/demo.receipt.json` and
+`receipts/demo.receipt.html`.
+
+`praman check ... --fail-on-unverified` returns exit code 1 on that draft and
+exit code 0 on `samples/draft_clean.md`.
+
+## 2. Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+23 tests pass with the MCP extra installed. Without the extra, the six MCP
+tests skip and the rest pass. The suite includes regression tests for the
+support-scoring bug and MANU citation extraction.
+
+## 3. Benchmark
+
+```bash
+python benchmark/run_benchmark.py
+```
+
+It writes `benchmark/results.json` and `benchmark/RESULTS.md`, then exits 0
+only if every threshold passes.
+
+Current fixture counts:
+
+| Check | Fixtures | Result |
+|---|---:|---:|
+| Citation extraction | 20 | 100.00% F1 |
+| Verification | 9 | 100.00% case accuracy |
+| Support triage | 12 | 100.00% accuracy |
+| Receipt tampering | 10 | 100.00% rejected |
+| Ambiguous citation | 1 | 100.00% detected |
+
+These are conformance fixtures written with known answers. They are not a
+random sample of Indian judgments, and the 100% figures are not field accuracy.
+
+The benchmark records three probes that fail:
+
+- a semantic paraphrase with little lexical overlap;
+- a citation split across a line break;
+- an OCR'd year (`2O26` instead of `2026`).
+
+See the "Known probes" table in `benchmark/RESULTS.md`.
+
+## 4. The bug the benchmark caught
+
+The first support scorer divided shared terms by the length of the sentence.
+A single shared court name could therefore look like support.
+
+| Sentence | Before | After |
+|---|---:|---:|
+| `The Bombay High Court held that cricket matches should start at 9 am.` | 0.25 | 0.00 |
+| `CESTAT increased the customs duty by 20 percent.` | 0.20 | 0.00 |
+
+The fix requires at least two shared content terms before the score is
+non-zero. `test_single_shared_entity_is_not_support` locks it in. The tradeoff
+is documented: some genuine one-term sentences will now be marked weak, which
+is the safer error for a triage flag.
+
+## 5. Tamper test
+
+Build a receipt, edit one field, and recompute:
+
+```bash
+python - <<'PY'
+import json, sys
+sys.path.insert(0, "src")
+from praman.receipt import verify_receipt
+receipt = json.load(open("receipts/demo.receipt.json"))
+print("untouched:", verify_receipt(receipt)["valid"])
+receipt["summary"]["verified"] = 99
+print("edited:  ", verify_receipt(receipt)["valid"])
+PY
+```
+
+Expected: `untouched: True`, `edited: False`. Ten committed mutations are
+covered by the benchmark, including payload edits and missing-field cases.
+
+## 6. MCP
+
+```bash
+pip install -e ".[mcp]"
+python -m unittest tests.test_mcp_server -v
+```
+
+The server registers four tools. The tests call each one and check that an
+untampered receipt validates and a tampered one does not. The compatibility
+shim imports `FastMCP` on `mcp` 1.x and `MCPServer` on 2.x.
+
+## 7. Irys Stateful Swarms bridge
+
+```bash
+python integrations/irys-stateful-swarms/verify_swarm_output.py \
+    samples/draft_with_fake_citation.md \
+    --out-dir /tmp/praman-integration
+```
+
+Expected: a JSON receipt, an HTML report, and a `*.blackboard-entries.json`
+file. The bridge is optional and has no runtime dependency on the Irys
+repository.
+
+## 8. What is not claimed
+
+- Praman is not a complete citator. The bundled corpus has three records.
+- A verified citation is not proof that the cited paragraph supports the
+  proposition. The support score is a lexical triage signal.
+- Praman is not legal advice.
+- The Irys integration is optional. Praman does not claim a hard dependency on
+  Irys Stateful Swarms.
+- The benchmark's 100% figures are conformance results, not an estimate of
+  accuracy on real Indian case law.

@@ -1,0 +1,94 @@
+# Build log
+
+This is the working log for Praman. The first commit is the prototype in one
+pass; the entries below are the things that changed after it ran against real
+inputs.
+
+## 14 December 2026
+
+### Prototype
+
+Built the first CLI: citation extraction, corpus lookup, lexical support
+scoring, JSON and HTML receipts, and a SHA-256 hash over the canonical receipt
+payload. The demo draft has three real citations and one synthetic citation,
+so the output shows a pass, a fail, and a weak-support warning in one run.
+
+Added an MCP server with four tools (`praman_verify_draft`,
+`praman_verify_citation`, `praman_list_cases`, `praman_verify_receipt`) and
+tested it against both the `mcp` 1.x `FastMCP` API and the 2.x `MCPServer` API.
+
+Added an offline bridge for Irys Stateful Swarms. It reads a swarm output file,
+writes a receipt, and emits a `*.blackboard-entries.json` file that can be
+passed to `irys_add_entries`.
+
+### Bug: a court name counted as proposition support
+
+The first support scorer divided the number of shared content words by the
+number of content words in the cited sentence. That made a single shared name
+look like meaningful support.
+
+Two examples from the benchmark:
+
+- `The Bombay High Court held that cricket matches should start at 9 am.`
+  scored `0.25` against the Bombay High Court holding because `Bombay` was the
+  only shared term.
+- `CESTAT increased the customs duty by 20 percent.` scored `0.20` against the
+  CESTAT circular because `CESTAT` was the only shared term.
+
+Both sentences are unrelated to the cited text. A lawyer would not want either
+one marked as supported.
+
+Fix: `support_evidence()` now requires at least two shared content terms before
+it returns a non-zero score. The score is the same ratio as before, but a pair
+with one shared term returns `0.0`. Both examples now return `0.0` and the
+receipt marks them weak. This trades some recall for precision, which is the
+right direction for a triage flag: a weak sentence gets read, a false
+"supported" can be missed.
+
+Added `test_single_shared_entity_is_not_support`.
+
+### Bug: MANU citations were not extracted
+
+The extractor handled SCC, SCR, SCC OnLine, INSC, AIR and High Court neutral
+citations, but not Manupatra citations such as `MANU/SC/1234/2026`. Added the
+pattern and a normalization rule (`2026|MANU|SC|1234`), plus extraction and
+normalization tests.
+
+### Benchmark
+
+Added `benchmark/cases.json`, a hand-written set of known-answer fixtures, and
+`benchmark/run_benchmark.py`, which writes `benchmark/results.json` and
+`benchmark/RESULTS.md`. The gate covers:
+
+- 20 citation extraction fixtures, including 8 negative cases;
+- 9 verification fixtures, including a synthetic citation, a near-miss number,
+  a wrong court, a wrong year and a wrong reporter;
+- 12 support fixtures, including the two single-term traps above;
+- 10 receipt mutations, including payload edits and structural corruption;
+- 1 ambiguity fixture built from a duplicate citation;
+- a two-run determinism check.
+
+The benchmark also records three probes that v1 fails: a semantic paraphrase,
+a citation split across a line break, and an OCR'd year (`2O26`). Those are
+reported separately and are not part of the gate. They are the reason the
+README says the support score is a triage signal and not entailment.
+
+### What is still missing
+
+- The corpus has three records. It proves the receipt format and the checks,
+  not coverage of Indian case law.
+- Support scoring is lexical. It will miss paraphrases and can still be fooled
+  by shared topic vocabulary.
+- Citation extraction does not yet normalize PDF line breaks or OCR errors.
+- There is no first-party GitHub Actions workflow in the repo yet. The local
+  `gh` token does not have the `workflow` scope, so a pushed workflow file is
+  rejected. The README includes a sample workflow that users can add to their
+  own repositories.
+- There is no Docker image yet.
+
+### Demo video
+
+The first cut was a motion-graphics explainer with a synthetic voice. It showed
+the claims but not the tool running. Replaced it with a screen recording of the
+actual CLI and the generated receipt, with captions. The commands and output in
+the recording are real; the exit codes are the ones the CLI returns.
