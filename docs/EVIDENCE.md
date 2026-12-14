@@ -116,7 +116,17 @@ Expected: a JSON receipt, an HTML report, and a `*.blackboard-entries.json`
 file. The bridge is optional and has no runtime dependency on the Irys
 repository.
 
-## 8. What is not claimed
+## 8. Demo video
+
+<https://tejuas98.github.io/praman/praman-demo-v3.mp4> — 38 seconds, 1440×902,
+H.264. It shows the failing draft, exit code 1, the clean draft and exit code 0.
+The recording is built from `submission/video-build/demo.tape` with VHS and cut
+by `build_screen_demo.py`. There is no synthetic voice and no mock terminal.
+
+The earlier narrated cut and the six-page research video have been removed from
+the site.
+
+## 9. What is not claimed
 
 - Praman is not a complete citator. The bundled corpus has three records.
 - A verified citation is not proof that the cited paragraph supports the

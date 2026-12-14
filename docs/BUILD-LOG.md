@@ -89,6 +89,16 @@ README says the support score is a triage signal and not entailment.
 ### Demo video
 
 The first cut was a motion-graphics explainer with a synthetic voice. It showed
-the claims but not the tool running. Replaced it with a screen recording of the
-actual CLI and the generated receipt, with captions. The commands and output in
-the recording are real; the exit codes are the ones the CLI returns.
+the claims but not the tool running. Replaced it with a 38-second screen
+recording of the actual CLI: version, the failing draft, exit code 1, the clean
+draft, exit code 0. The commands and output are real; the exit codes are the
+ones the CLI returns. The title cards and caption strip are static, and there is
+no voice-over.
+
+The research video was retired for the same reason. It had been rendered from
+the six-page deck and still showed the old cover badge and `01/06` numbering.
+Challenge 01 is carried by the seven-page PDF instead of a synthetic-voice cut.
+
+I also fixed the site cover card, which showed `PASS` beside a not-found
+citation and weak support. It now shows `FAIL`, and the hash is labelled as the
+draft hash rather than the receipt hash.
