@@ -1,6 +1,6 @@
 # Praman benchmark results
 
-Generated: 2026-12-14T15:31:05Z  
+Generated: 2026-12-14T16:23:33Z  
 Python: 3.14.3  
 Corpus: Praman demo corpus (India, 2026) (3 cases)  
 Gate: **PASS**

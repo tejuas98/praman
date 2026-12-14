@@ -405,12 +405,28 @@ def main() -> int:
     RESULTS_MD.write_text(_markdown(results, gate_failures), encoding="utf-8")
 
     print("Praman benchmark")
-    print(f"  extraction F1:              {results['extraction']['f1']:.2%}")
-    print(f"  verification accuracy:      {results['verification']['case_accuracy']:.2%}")
-    print(f"  support accuracy:           {results['support']['accuracy']:.2%}")
-    print(f"  tamper rejection:           {results['tamper']['rejection_rate']:.2%}")
-    print(f"  ambiguity detection:        {results['ambiguity']['detection_rate']:.2%}")
+    print(
+        f"  extraction F1:              {results['extraction']['f1']:.2%}"
+        f"  ({results['extraction']['cases']} cases)"
+    )
+    print(
+        f"  verification accuracy:      {results['verification']['case_accuracy']:.2%}"
+        f"  ({results['verification']['cases']} cases)"
+    )
+    print(
+        f"  support accuracy:           {results['support']['accuracy']:.2%}"
+        f"  ({results['support']['cases']} cases)"
+    )
+    print(
+        f"  tamper rejection:           {results['tamper']['rejection_rate']:.2%}"
+        f"  ({results['tamper']['mutations']} mutations)"
+    )
+    print(
+        f"  ambiguity detection:        {results['ambiguity']['detection_rate']:.2%}"
+        f"  ({results['ambiguity']['cases']} case)"
+    )
     print(f"  deterministic verdicts:     {results['determinism']['identical_verdicts']}")
+    print(f"  known limits:               {len(results['probes'])} probes (not gated)")
     print(f"  gate:                       {'PASS' if not gate_failures else 'FAIL'}")
     for failure in gate_failures:
         print(f"  - {failure}")
