@@ -14,6 +14,8 @@ Praman checks every case citation in a legal draft, verifies it against a judgme
 
 ![Praman citation receipt](docs/receipt-screenshot.png)
 
+**Demo:** [79-second walkthrough](https://tejuas98.github.io/praman/) · **Research:** [The Proof Gap (PDF)](https://tejuas98.github.io/praman/The-Proof-Gap.pdf) · **Site:** [tejuas98.github.io/praman](https://tejuas98.github.io/praman/)
+
 ---
 
 ## Why now
