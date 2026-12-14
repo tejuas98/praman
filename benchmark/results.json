@@ -1,0 +1,86 @@
+{
+  "benchmark_version": "2026-12-14",
+  "generated_at": "2026-12-14T15:31:05Z",
+  "python": "3.14.3",
+  "corpus": {
+    "name": "Praman demo corpus (India, 2026)",
+    "cases": 3
+  },
+  "extraction": {
+    "cases": 20,
+    "case_accuracy": 1.0,
+    "true_positives": 14,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "failures": []
+  },
+  "verification": {
+    "cases": 9,
+    "case_accuracy": 1.0,
+    "summary_accuracy": 1.0,
+    "status_accuracy": 1.0,
+    "false_accepts": 0,
+    "false_rejects": 0,
+    "failures": []
+  },
+  "support": {
+    "cases": 12,
+    "min_support_score": 0.18,
+    "accuracy": 1.0,
+    "false_supported": 0,
+    "false_weak": 0,
+    "failures": []
+  },
+  "tamper": {
+    "baseline_valid": true,
+    "mutations": 10,
+    "rejected": 10,
+    "rejection_rate": 1.0,
+    "failures": []
+  },
+  "ambiguity": {
+    "cases": 1,
+    "expected": "ambiguous",
+    "actual": "ambiguous",
+    "detection_rate": 1.0
+  },
+  "determinism": {
+    "runs": 2,
+    "identical_verdicts": true
+  },
+  "probes": [
+    {
+      "id": "paraphrase",
+      "kind": "support",
+      "expected": "supported",
+      "actual": "weak",
+      "detected": false,
+      "note": "Semantically supported by the holding, but shares little vocabulary with it."
+    },
+    {
+      "id": "citation-line-break",
+      "kind": "extraction",
+      "expected": "(2026) 3 SCC 123",
+      "actual": [
+        "(2026) 3\nSCC 123"
+      ],
+      "detected": false,
+      "note": "Reporter split across a line break."
+    },
+    {
+      "id": "ocr-year",
+      "kind": "extraction",
+      "expected": "2026 INSC 668",
+      "actual": [],
+      "detected": false,
+      "note": "OCR substituted the letter O for zero."
+    }
+  ],
+  "gate": {
+    "passed": true,
+    "failures": []
+  }
+}

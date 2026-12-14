@@ -1,0 +1,8 @@
+{
+  "extraction_f1": 1.0,
+  "verification_case_accuracy": 1.0,
+  "support_accuracy": 1.0,
+  "tamper_rejection_rate": 1.0,
+  "ambiguity_detection_rate": 1.0,
+  "require_deterministic_verdicts": true
+}

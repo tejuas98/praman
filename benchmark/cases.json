@@ -1,0 +1,193 @@
+{
+  "version": "2026-12-14",
+  "description": "Labeled, hand-written fixtures for Praman's deterministic verification path. These measure the mechanism against known answers; they are not a claim of general legal accuracy.",
+  "extraction": {
+    "positive": [
+      {"id": "scc", "text": "The Court held in (2026) 3 SCC 123 that the appeal fails.", "expected": ["(2026) 3 SCC 123"]},
+      {"id": "scr", "text": "See [2026] 3 SCR 45 for the reasoning.", "expected": ["[2026] 3 SCR 45"]},
+      {"id": "scc-online-sc", "text": "The rule in 2026 SCC OnLine SC 123 applies.", "expected": ["2026 SCC OnLine SC 123"]},
+      {"id": "scc-online-bom", "text": "See 2026 SCC OnLine Bom 456.", "expected": ["2026 SCC OnLine Bom 456"]},
+      {"id": "insc", "text": "Pooja Ramesh Singh v. J&K Bank, 2026 INSC 668.", "expected": ["2026 INSC 668"]},
+      {"id": "air-sc", "text": "AIR 2026 SC 123 is distinguishable.", "expected": ["AIR 2026 SC 123"]},
+      {"id": "air-bom", "text": "See AIR 2026 Bom 456.", "expected": ["AIR 2026 Bom 456"]},
+      {"id": "bhc-as", "text": "Deepak v. Heart & Soul, 2026:BHC-AS:827.", "expected": ["2026:BHC-AS:827"]},
+      {"id": "bhc-plain", "text": "See 2026:BHC:1234.", "expected": ["2026:BHC:1234"]},
+      {"id": "manu", "text": "See MANU/SC/1234/2026.", "expected": ["MANU/SC/1234/2026"]},
+      {"id": "multiple", "text": "See 2026 INSC 668 and 2026:BHC-AS:827.", "expected": ["2026 INSC 668", "2026:BHC-AS:827"]},
+      {"id": "mixed-reporters", "text": "(2026) 3 SCC 123 and [2026] 3 SCR 45.", "expected": ["(2026) 3 SCC 123", "[2026] 3 SCR 45"]}
+    ],
+    "negative": [
+      {"id": "section", "text": "Section 138 of the Negotiable Instruments Act, 1881.", "expected": []},
+      {"id": "date", "text": "Dated 14 December 2026.", "expected": []},
+      {"id": "paragraph", "text": "Paragraph 42 of the judgment.", "expected": []},
+      {"id": "amount", "text": "Rs. 1,23,456 was awarded.", "expected": []},
+      {"id": "appeal-number", "text": "Civil Appeal No. 11950 of 2025.", "expected": []},
+      {"id": "reporter-only", "text": "SCC OnLine is a reporter.", "expected": []},
+      {"id": "year-only", "text": "The year 2026 was eventful.", "expected": []},
+      {"id": "section-with-year", "text": "Section 2026(b) of the Act.", "expected": []}
+    ]
+  },
+  "verification": [
+    {
+      "id": "known-insc",
+      "text": "The Supreme Court adopted a zero-tolerance approach to unverified AI-generated precedents (2026 INSC 668).",
+      "expected_statuses": ["verified"]
+    },
+    {
+      "id": "known-bhc",
+      "text": "Advocates must ensure the reliability of AI-generated material (2026:BHC-AS:827).",
+      "expected_statuses": ["verified"]
+    },
+    {
+      "id": "synthetic-scc",
+      "text": "See (2099) 9 SCC 481.",
+      "expected_statuses": ["not_found"]
+    },
+    {
+      "id": "near-miss-number",
+      "text": "See 2026 INSC 66.",
+      "expected_statuses": ["not_found"]
+    },
+    {
+      "id": "wrong-court",
+      "text": "See 2026:BHC-AS:828.",
+      "expected_statuses": ["not_found"]
+    },
+    {
+      "id": "wrong-year",
+      "text": "See 2025 INSC 668.",
+      "expected_statuses": ["not_found"]
+    },
+    {
+      "id": "wrong-reporter",
+      "text": "See (2026) 668 SCC 1.",
+      "expected_statuses": ["not_found"]
+    },
+    {
+      "id": "no-citations",
+      "text": "The draft cites no authorities.",
+      "expected_statuses": []
+    },
+    {
+      "id": "mixed",
+      "text": "See 2026 INSC 668 and (2099) 9 SCC 481.",
+      "expected_statuses": ["verified", "not_found"]
+    }
+  ],
+  "support": [
+    {
+      "id": "insc-policy",
+      "case_id": "2026-INSC-668",
+      "sentence": "The Supreme Court adopted a zero-tolerance approach to unverified AI-generated judicial precedents.",
+      "expected": "supported"
+    },
+    {
+      "id": "insc-misconduct",
+      "case_id": "2026-INSC-668",
+      "sentence": "Citing judgments without independent verification by an advocate amounts to professional misconduct.",
+      "expected": "supported"
+    },
+    {
+      "id": "insc-responsibility",
+      "case_id": "2026-INSC-668",
+      "sentence": "AI may assist research and drafting but cannot substitute professional responsibility.",
+      "expected": "supported"
+    },
+    {
+      "id": "bhc-reliability",
+      "case_id": "2026-BHC-AS-827",
+      "sentence": "Advocates must ensure the reliability, genuineness and existence of AI-generated legal material.",
+      "expected": "supported"
+    },
+    {
+      "id": "bhc-verify",
+      "case_id": "2026-BHC-AS-827",
+      "sentence": "AI-generated citations must be independently verified before being placed before the court.",
+      "expected": "supported"
+    },
+    {
+      "id": "cestat-verify",
+      "case_id": "2026-CESTAT-CIRC-01",
+      "sentence": "CESTAT directed litigants to independently verify every judgment cited in AI-assisted written submissions.",
+      "expected": "supported"
+    },
+    {
+      "id": "cestat-fields",
+      "case_id": "2026-CESTAT-CIRC-01",
+      "sentence": "Citations, case numbers, dates and propositions must be verified from an authentic source.",
+      "expected": "supported"
+    },
+    {
+      "id": "trap-bhc-cricket",
+      "case_id": "2026-BHC-AS-827",
+      "sentence": "The Bombay High Court held that cricket matches should start at 9 am.",
+      "expected": "weak"
+    },
+    {
+      "id": "trap-cestat-duty",
+      "case_id": "2026-CESTAT-CIRC-01",
+      "sentence": "CESTAT increased the customs duty by 20 percent.",
+      "expected": "weak"
+    },
+    {
+      "id": "trap-bhc-fine",
+      "case_id": "2026-BHC-AS-827",
+      "sentence": "The High Court imposed a fine of Rs 10 lakh on the petitioner.",
+      "expected": "weak"
+    },
+    {
+      "id": "off-topic-weather",
+      "case_id": "2026-INSC-668",
+      "sentence": "The Supreme Court held that the weather was pleasant in Srinagar.",
+      "expected": "weak"
+    },
+    {
+      "id": "off-topic-onions",
+      "case_id": "2026-INSC-668",
+      "sentence": "The court discussed the price of onions.",
+      "expected": "weak"
+    }
+  ],
+  "tamper": {
+    "base_draft": "samples/draft_with_fake_citation.md",
+    "mutations": [
+      {"id": "summary-verified", "path": ["summary", "verified"], "value": 99},
+      {"id": "summary-status", "path": ["summary", "status"], "value": "PASS"},
+      {"id": "check-status", "path": ["checks", 0, "status"], "value": "not_found"},
+      {"id": "draft-hash", "path": ["draft", "sha256"], "value": "0000000000000000000000000000000000000000000000000000000000000000"},
+      {"id": "corpus-name", "path": ["corpus", "name"], "value": "tampered corpus"},
+      {"id": "policy-threshold", "path": ["policy", "min_support_score"], "value": 0.0},
+      {"id": "injected-field", "path": ["injected"], "value": true},
+      {"id": "delete-limits", "path": ["limits"], "delete": true}
+    ]
+  },
+  "ambiguity": {
+    "case_id": "2026-INSC-668",
+    "text": "See 2026 INSC 668.",
+    "expected_status": "ambiguous"
+  },
+  "probes": [
+    {
+      "id": "paraphrase",
+      "kind": "support",
+      "case_id": "2026-INSC-668",
+      "sentence": "Judges must personally check every authority produced by a drafting tool.",
+      "expected": "supported",
+      "note": "Semantically supported by the holding, but shares little vocabulary with it."
+    },
+    {
+      "id": "citation-line-break",
+      "kind": "extraction",
+      "text": "See (2026) 3\nSCC 123.",
+      "expected": "(2026) 3 SCC 123",
+      "note": "Reporter split across a line break."
+    },
+    {
+      "id": "ocr-year",
+      "kind": "extraction",
+      "text": "See 2O26 INSC 668.",
+      "expected": "2026 INSC 668",
+      "note": "OCR substituted the letter O for zero."
+    }
+  ]
+}
