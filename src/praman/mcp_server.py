@@ -17,7 +17,6 @@ Or register it in Claude Code / Codex::
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -27,7 +26,7 @@ except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
     from mcp.server.mcpserver import MCPServer as _MCPServer
 
 from .corpus import Corpus
-from .receipt import build_receipt
+from .receipt import build_receipt, verify_receipt
 from .verify import verify_draft
 
 DEFAULT_CORPUS = Path(__file__).resolve().parents[2] / "corpus" / "index.json"
@@ -94,18 +93,7 @@ def _integrity_check(receipt_json: str) -> dict:
         return {"valid": False, "error": f"Invalid JSON: {exc}"}
     if not isinstance(data, dict) or "integrity" not in data:
         return {"valid": False, "error": "Not a Praman receipt: missing integrity field."}
-
-    claimed = str(data.get("integrity", {}).get("hash", ""))
-    payload = {key: value for key, value in data.items() if key != "integrity"}
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    computed = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    return {
-        "valid": claimed == computed,
-        "receipt_id": data.get("receipt_id"),
-        "claimed_hash": claimed,
-        "computed_hash": computed,
-        "summary": data.get("summary"),
-    }
+    return verify_receipt(data)
 
 
 @mcp.tool()

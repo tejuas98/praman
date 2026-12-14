@@ -41,6 +41,7 @@ class Check:
     case: CaseRecord | None = None
     metadata_match: bool = False
     support_score: float = 0.0
+    support_overlap: int = 0
     support_status: str = "not_checked"  # supported | weak | not_checked
     notes: list[str] = field(default_factory=list)
 
@@ -65,6 +66,7 @@ class Check:
             "metadata_match": self.metadata_match,
             "support": {
                 "score": round(self.support_score, 4),
+                "shared_terms": self.support_overlap,
                 "status": self.support_status,
             },
             "notes": self.notes,

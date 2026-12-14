@@ -15,6 +15,28 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _canonical_payload(receipt: dict) -> dict:
+    return {key: value for key, value in receipt.items() if key != "integrity"}
+
+
+def verify_receipt(receipt: dict) -> dict:
+    """Recompute a receipt's integrity hash without trusting the stored value."""
+    if not isinstance(receipt, dict) or "integrity" not in receipt:
+        return {"valid": False, "error": "Not a Praman receipt: missing integrity field."}
+    claimed = str(receipt.get("integrity", {}).get("hash", ""))
+    canonical = json.dumps(
+        _canonical_payload(receipt), sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    computed = _sha256(canonical)
+    return {
+        "valid": claimed == computed,
+        "receipt_id": receipt.get("receipt_id"),
+        "claimed_hash": claimed,
+        "computed_hash": computed,
+        "summary": receipt.get("summary"),
+    }
+
+
 def build_receipt(
     *,
     draft_path: str,
@@ -42,6 +64,7 @@ def build_receipt(
         },
         "policy": {
             "min_support_score": min_support,
+            "min_support_shared_terms": 2,
             "support_method": "lexical-overlap-v1",
         },
         "summary": summary.to_dict(),
@@ -106,7 +129,7 @@ def render_html(receipt: dict) -> str:
               <div class="case">{case_line or "No matching case in the corpus."}</div>
               <div class="sentence">“{html.escape(check['sentence'])}”</div>
               <div class="meta">
-                <span>Support: <strong>{_SUPPORT_LABEL.get(support['status'], support['status'])}</strong> ({support['score']:.2f})</span>
+                <span>Support: <strong>{_SUPPORT_LABEL.get(support['status'], support['status'])}</strong> ({support['score']:.2f}; {support.get('shared_terms', 0)} shared terms)</span>
               </div>
               {''.join(f'<p class="note">{html.escape(n)}</p>' for n in check.get('notes', []))}
             </article>

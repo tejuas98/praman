@@ -24,6 +24,26 @@ def _content_tokens(text: str) -> set[str]:
     return {w for w in words if w not in _STOPWORDS}
 
 
+def support_evidence(sentence: str, holding: str) -> tuple[float, int]:
+    """Return (lexical support score, number of shared content terms).
+
+    A score is only meaningful when at least two content terms overlap. A single
+    shared entity name ("Bombay High Court") is not evidence that a holding
+    supports a sentence, so such a pair is scored 0.0 even though the raw ratio
+    would be non-zero. This is a precision-first triage rule, not entailment.
+    """
+    if not sentence or not holding:
+        return 0.0, 0
+    a = _content_tokens(sentence)
+    b = _content_tokens(holding)
+    if not a or not b:
+        return 0.0, 0
+    overlap = a & b
+    if len(overlap) < 2:
+        return 0.0, len(overlap)
+    return len(overlap) / len(a), len(overlap)
+
+
 def support_score(sentence: str, holding: str) -> float:
     """Heuristic lexical support score in [0, 1].
 
@@ -31,13 +51,7 @@ def support_score(sentence: str, holding: str) -> float:
     cited sentence's content vocabulary appears in the case's holding summary.
     It is a triage signal, not a substitute for a lawyer reading the judgment.
     """
-    if not sentence or not holding:
-        return 0.0
-    a = _content_tokens(sentence)
-    b = _content_tokens(holding)
-    if not a or not b:
-        return 0.0
-    return len(a & b) / len(a)
+    return support_evidence(sentence, holding)[0]
 
 
 @dataclass
@@ -77,11 +91,11 @@ def verify_draft(text: str, corpus: Corpus, min_support: float = 0.18) -> tuple[
             )
             continue
 
-        score = support_score(citation.sentence, case.holding)
+        score, overlap = support_evidence(citation.sentence, case.holding)
         support_status = "supported" if score >= min_support else "weak"
         notes: list[str] = []
         if support_status == "weak":
-            notes.append("The cited sentence shares little vocabulary with the case holding. Read the cited paragraph before filing.")
+            notes.append("The sentence and the holding barely overlap. Read the cited paragraph before filing.")
         checks.append(
             Check(
                 citation=citation,
@@ -89,6 +103,7 @@ def verify_draft(text: str, corpus: Corpus, min_support: float = 0.18) -> tuple[
                 case=case,
                 metadata_match=True,
                 support_score=score,
+                support_overlap=overlap,
                 support_status=support_status,
                 notes=notes,
             )

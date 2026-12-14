@@ -6,8 +6,8 @@ from pathlib import Path
 
 from praman.citations import extract_citations, normalize_citation
 from praman.corpus import Corpus
-from praman.receipt import build_receipt
-from praman.verify import support_score, verify_draft
+from praman.receipt import build_receipt, verify_receipt
+from praman.verify import support_evidence, support_score, verify_draft
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,6 +18,11 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(normalize_citation("2026 SCC OnLine SC 123"), "2026|SCCONLINE|SC|123")
         self.assertEqual(normalize_citation("2026 INSC 668"), "2026|INSC|668")
         self.assertEqual(normalize_citation("2026:BHC-AS:827"), "2026|BHC|AS|827")
+        self.assertEqual(normalize_citation("MANU/SC/1234/2026"), "2026|MANU|SC|1234")
+
+    def test_manu_extraction(self):
+        citations = extract_citations("See MANU/SC/1234/2026.")
+        self.assertEqual([citation.raw for citation in citations], ["MANU/SC/1234/2026"])
 
     def test_extract(self):
         text = (ROOT / "samples" / "draft_with_fake_citation.md").read_text(encoding="utf-8")
@@ -57,6 +62,28 @@ class VerificationTests(unittest.TestCase):
             support_score("AI may replace judges entirely by 2030.", self.corpus.cases[0].holding),
             0.1,
         )
+
+    def test_single_shared_entity_is_not_support(self):
+        score, shared = support_evidence(
+            "The Bombay High Court held that cricket matches should start at 9 am.",
+            self.corpus.cases[1].holding,
+        )
+        self.assertEqual(score, 0.0)
+        self.assertEqual(shared, 1)
+
+    def test_receipt_integrity_check(self):
+        checks, summary = verify_draft(self.text, self.corpus)
+        receipt = build_receipt(
+            draft_path="samples/draft_with_fake_citation.md",
+            draft_text=self.text,
+            corpus=self.corpus,
+            checks=checks,
+            summary=summary,
+            min_support=0.18,
+        )
+        self.assertTrue(verify_receipt(receipt)["valid"])
+        receipt["summary"]["verified"] = 99
+        self.assertFalse(verify_receipt(receipt)["valid"])
 
     def test_receipt_integrity(self):
         checks, summary = verify_draft(self.text, self.corpus)

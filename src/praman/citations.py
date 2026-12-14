@@ -10,6 +10,8 @@ _COURT = (
 )
 
 _PATTERNS = [
+    # MANU/SC/1234/2026 (Manupatra)
+    rf"MANU\s*/\s*[A-Z]{{2,4}}\s*/\s*\d{{1,6}}\s*/\s*{_YEAR}",
     # (2026) 3 SCC 123 / [2026] 3 SCR 45
     rf"\(\s*{_YEAR}\s*\)\s*\d+\s*(?:SCC|SCR)\s+\d+",
     rf"\[\s*{_YEAR}\s*\]\s*\d+\s*(?:SCC|SCR)\s+\d+",
@@ -34,7 +36,15 @@ def normalize_citation(raw: str) -> str:
         "2026 SCC OnLine SC 123"  -> "2026|SCCONLINE|SC|123"
         "2026 INSC 668"           -> "2026|INSC|668"
         "2026:BHC-AS:827"         -> "2026|BHC|AS|827"
+        "MANU/SC/1234/2026"       -> "2026|MANU|SC|1234"
     """
+    manu = re.fullmatch(
+        rf"\s*MANU\s*/\s*([A-Z]{{2,4}})\s*/\s*(\d{{1,6}})\s*/\s*({_YEAR})\s*",
+        raw,
+        re.IGNORECASE,
+    )
+    if manu:
+        return f"{manu.group(3)}|MANU|{manu.group(1).upper()}|{manu.group(2)}"
     s = raw.strip().upper()
     s = s.replace("(", " ").replace(")", " ").replace("[", " ").replace("]", " ")
     s = s.replace(":", " ").replace("-", " ").replace("/", " ")
