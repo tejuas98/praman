@@ -218,8 +218,9 @@ cd praman
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
-praman demo</pre>
-          <p class="muted" style="margin-top:14px">The demo reads <code>samples/draft_with_fake_citation.md</code>, checks it against <code>corpus/index.json</code>, and writes a JSON + HTML receipt.</p>
+praman demo
+praman verify-receipt receipts/demo.receipt.json</pre>
+          <p class="muted" style="margin-top:14px">The demo reads <code>samples/draft_with_fake_citation.md</code>, checks it against <code>corpus/index.json</code>, and writes a JSON + HTML receipt. The second command recomputes the receipt hash and exits 1 if any field has changed.</p>
         </div>
         <div>
           <div class="list">
