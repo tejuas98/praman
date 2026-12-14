@@ -9,9 +9,10 @@ whether the cited sentence looks supported by the case holding, and records the
 result in JSON and HTML. The JSON receipt carries a SHA-256 hash of the draft
 and a hash of the receipt payload, so an edited receipt no longer validates.
 
-Repo: https://github.com/tejuas98/praman  
-Demo: https://tejuas98.github.io/praman/  
-Research: [The Proof Gap](https://tejuas98.github.io/praman/The-Proof-Gap.pdf)
+- Repo: <https://github.com/tejuas98/praman>
+- Project page: <https://tejuas98.github.io/praman/>
+- Live demo: <https://tejuas98.github.io/praman/try.html>
+- Research: [The Proof Gap](https://tejuas98.github.io/praman/The-Proof-Gap.pdf)
 
 ## Why I built it
 
@@ -42,10 +43,18 @@ a lawyer sanctioned.
   blackboard entry.
 - A committed benchmark with a pass/fail gate and a separate list of known
   failures.
+- A browser demo that runs the same verifier through Pyodide. No server and no
+  API key; the draft stays in the tab.
 
 ## Try it
 
-Requires Python 3.10 or newer. The offline demo uses only the standard library.
+No install: <https://tejuas98.github.io/praman/try.html> runs the verifier in
+the browser. It downloads a Python runtime once (about 10 MB), then checks are
+local. The page builds a receipt and lets you edit one case title to see the
+receipt hash fail.
+
+Or run the CLI. Requires Python 3.10 or newer; the offline demo uses only the
+standard library.
 
 ```bash
 git clone https://github.com/tejuas98/praman.git
@@ -350,6 +359,10 @@ samples/                     clean and fake-citation drafts
 integrations/                Irys Stateful Swarms bridge
 docs/BUILD-LOG.md            bugs found and decisions made
 docs/index.html              project site
+docs/try.html                browser demo (Pyodide, same verifier)
+docs/corpus.json             corpus served to the browser demo
+docs/praman-*.whl            package wheel loaded by the browser demo
+docs/evidence/               captured terminal transcripts
 tests/                       unittest suite
 ```
 

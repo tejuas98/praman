@@ -1,7 +1,8 @@
-# Captured transcripts
+# Captured evidence
 
-These are terminal transcripts from the Praman tree, kept so a reviewer can
-compare a local run with the claims in the README and the submission.
+These are terminal transcripts and browser screenshots from the Praman tree,
+kept so a reviewer can compare a local run with the claims in the README and
+the submission.
 
 | File | Command | Result |
 |---|---|---|
@@ -15,3 +16,13 @@ compare a local run with the claims in the README and the submission.
 They were captured on macOS with Python 3.14. Run the commands from the
 repository root after `pip install -e ".[mcp]"`. Without the MCP extra, the MCP
 test module skips and the other 18 tests pass.
+
+## Browser demo
+
+| File | State |
+|---|---|
+| `browser-demo-valid.png` | `try.html`, failing sample: 4 citations, 3 verified, 1 not found, 1 weak, receipt hash valid |
+| `browser-demo-tampered.png` | after `Change one title`: receipt hash invalid, claimed and computed SHA-256 prefixes shown |
+
+Both are from the committed page and the wheel built by `make browser`. The
+page runs the package in Pyodide; no server is involved.

@@ -113,3 +113,32 @@ Challenge 01 is carried by the nine-page PDF instead of a synthetic-voice cut.
 I also fixed the site cover card, which showed `PASS` beside a not-found
 citation and weak support. It now shows `FAIL`, and the hash is labelled as the
 draft hash rather than the receipt hash.
+
+### Browser demo
+
+Comparing with the Innodata finalists exposed a gap: twelve of thirteen had a
+live endpoint. Praman had a video and a repo. A hosted server would add an
+attack surface and an API bill I cannot maintain for a judging window, so I
+tried a different route: compile the existing Python package to WebAssembly
+with Pyodide and run the real verifier in the page.
+
+`docs/try.html` loads Pyodide from jsDelivr, installs the wheel built from this
+tree, reads `docs/corpus.json`, and calls `verify_draft` and `build_receipt` in
+the browser. The draft never leaves the tab. The default sample returns four
+citations, three verified, one not found, one weak support and `FAIL`; the
+clean sample returns `PASS`. A button changes one case title and calls
+`verify_receipt`, which returns invalid and shows the claimed and computed
+hashes. That is the same function the CLI and MCP server use.
+
+The first check looked broken: a headless Chrome screenshot showed
+"Loading the Praman wheel…" forever. The runtime was still fetching; Chrome's
+virtual-time budget does not wait for real network and WebAssembly work. Driving
+the page through the DevTools protocol and waiting for the status text showed it
+had worked all along. The lesson is not to trust a screenshot taken with a
+timeout as a failure signal.
+
+The wheel and corpus are committed next to `try.html` so the page has no build
+step at deploy time. `make browser` regenerates both, and
+`docs/evidence/browser-demo-*.png` records the passing and tampered states. This
+is still not a hosted API: it is a client-side demo with a three-case corpus.
+The README says so.

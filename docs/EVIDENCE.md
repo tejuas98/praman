@@ -139,7 +139,27 @@ voice and no mock terminal; the commands, output and exit codes are the ones in
 the video. The earlier narrated cut, the six-page research video and the
 38-second clip have been removed from the site.
 
-## 9. Captured transcripts
+## 9. Browser demo
+
+<https://tejuas98.github.io/praman/try.html> runs the same package through
+Pyodide, with no server in the loop. Open it, wait for `Ready`, and check:
+
+1. The default failing sample: 4 citations, 3 verified, 1 not found, 1 weak
+   support, `FAIL`.
+2. `Clean sample`: 2 citations, 2 verified, `PASS`.
+3. `Change one title`: the receipt hash banner turns `INVALID` and shows the
+   claimed and computed SHA-256 prefixes.
+
+`docs/evidence/browser-demo-valid.png` and
+`docs/evidence/browser-demo-tampered.png` are screenshots of steps 1 and 3.
+The page installs the wheel in `docs/`, reads `docs/corpus.json`, and never
+sends the draft anywhere. `make browser` rebuilds the wheel and corpus from
+this tree.
+
+This is a client-side demo, not a hosted API. The first load downloads about
+10 MB of Python runtime, and the corpus still has three records.
+
+## 10. Captured transcripts
 
 `docs/evidence/` has terminal transcripts from this tree:
 
@@ -154,7 +174,7 @@ the video. The earlier narrated cut, the six-page research video and the
 
 They are text, not screenshots, so a reviewer can diff them against a local run.
 
-## 10. What is not claimed
+## 11. What is not claimed
 
 - Praman is not a complete citator. The bundled corpus has three records.
 - A verified citation is not proof that the cited paragraph supports the
