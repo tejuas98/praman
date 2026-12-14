@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from . import __version__
 from .corpus import Corpus
-from .receipt import build_receipt, render_html, write_json
+from .receipt import build_receipt, render_html, verify_receipt, write_json
 from .sources.indiankanoon import IndianKanoonClient, IndianKanoonError
 from .verify import verify_draft
 
@@ -87,6 +88,40 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_verify_receipt(args: argparse.Namespace) -> int:
+    path = Path(args.receipt)
+    if not path.exists():
+        print(f"error: receipt not found: {path}", file=sys.stderr)
+        return 2
+    try:
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"error: invalid JSON: {exc}", file=sys.stderr)
+        return 2
+
+    result = verify_receipt(receipt)
+    if "error" in result:
+        print(f"Integrity: INVALID\n  {result['error']}")
+        return 1
+
+    summary = result.get("summary") or {}
+    print(f"Receipt: {result.get('receipt_id')}")
+    print(f"Status:  {summary.get('status', 'UNKNOWN')}")
+    print(
+        f"Summary: {summary.get('citations', 0)} citations · "
+        f"{summary.get('verified', 0)} verified · "
+        f"{summary.get('not_found', 0)} not found · "
+        f"{summary.get('weak_support', 0)} weak support"
+    )
+    if result["valid"]:
+        print(f"Integrity: VALID\nHash:    {result['computed_hash']}")
+        return 0
+    print("Integrity: INVALID")
+    print(f"Claimed:  {result['claimed_hash']}")
+    print(f"Computed: {result['computed_hash']}")
+    return 1
+
+
 def cmd_lookup(args: argparse.Namespace) -> int:
     client = IndianKanoonClient()
     try:
@@ -117,7 +152,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
             out="receipts/demo.receipt.json",
             html="receipts/demo.receipt.html",
             min_support=0.18,
-            fail_on_unverified=False,
+            fail_on_unverified=args.fail_on_unverified,
         )
     )
 
@@ -143,6 +178,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     check.set_defaults(func=cmd_check)
 
+    verify_receipt_parser = sub.add_parser(
+        "verify-receipt", help="Recompute a receipt's SHA-256 integrity hash."
+    )
+    verify_receipt_parser.add_argument("receipt", help="Path to a receipt JSON file.")
+    verify_receipt_parser.set_defaults(func=cmd_verify_receipt)
+
     lookup = sub.add_parser("lookup", help="Look up a citation with the optional Indian Kanoon API.")
     lookup.add_argument("query")
     lookup.add_argument("--page", type=int, default=0)
@@ -150,6 +191,11 @@ def build_parser() -> argparse.ArgumentParser:
     lookup.set_defaults(func=cmd_lookup)
 
     demo = sub.add_parser("demo", help="Run the bundled demo.")
+    demo.add_argument(
+        "--fail-on-unverified",
+        action="store_true",
+        help="Exit 1 if the bundled failing draft is not clean. Useful as a smoke test.",
+    )
     demo.set_defaults(func=cmd_demo)
     return parser
 
