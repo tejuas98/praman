@@ -1,0 +1,18 @@
+$ pip install -e ".[mcp]"
+
+[notice] A new release of pip is available: 25.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+$ python examples/mcp_receipt_demo.py
+server tools: praman_verify_draft, praman_verify_citation, praman_list_cases, praman_verify_receipt
+draft: 3 citations, 2 verified, 1 not found
+status: FAIL
+receipt integrity: VALID
+exit code: 0
+
+$ python -m unittest discover -s tests
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.011s
+
+OK
+exit code: 0

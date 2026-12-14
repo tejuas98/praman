@@ -143,6 +143,10 @@ the video. The earlier narrated cut, the six-page research video and the
 
 `docs/evidence/` has terminal transcripts from this tree:
 
+- `clean-install.log` — a fresh clone without the MCP extra: demo, receipt
+  check, 19 tests (one module skip), benchmark.
+- `clean-install-mcp.log` — the MCP extra installed: the stdio example and 25
+  tests.
 - `demo.log` — the demo and its exit code.
 - `tests-mcp.log` — the full suite with the MCP extra.
 - `benchmark.log` — the benchmark gate and fixture counts.

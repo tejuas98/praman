@@ -1,0 +1,63 @@
+$ git clone https://github.com/tejuas98/praman.git
+$ python3 -m venv .venv && source .venv/bin/activate
+$ python3 --version
+Python 3.14.3
+$ pip install -e .
+
+[notice] A new release of pip is available: 25.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+$ praman demo --fail-on-unverified
+Praman · citation receipt
+Draft:  samples/draft_with_fake_citation.md
+Corpus: Praman demo corpus (India, 2026) (3 cases)
+
+✓ VERIFIED   2026 INSC 668
+  Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd. & Anr. · Supreme Court of India (2026)
+  support: supported (0.68)
+
+✓ VERIFIED   2026:BHC-AS:827
+  Deepak s/o Shivkumar Bahry v. Heart & Soul Entertainment Ltd. · Bombay High Court (2026)
+  support: supported (0.62)
+
+✗ NOT FOUND  (2099) 9 SCC 481
+  note: No matching case in the verification corpus.
+
+✓ VERIFIED   2026 INSC 668
+  Pooja Ramesh Singh v. Jammu & Kashmir Bank Ltd. & Anr. · Supreme Court of India (2026)
+  support: weak (0.00)
+  note: The sentence and the holding barely overlap. Read the cited paragraph before filing.
+
+Summary: 4 citations · 3 verified · 1 not found · 1 weak support
+Status:  FAIL
+Receipt: receipts/demo.receipt.json
+Report:  receipts/demo.receipt.html
+exit code: 1
+
+$ praman verify-receipt receipts/demo.receipt.json
+Receipt: pr-1a2f447c5dbc
+Status:  FAIL
+Summary: 4 citations · 3 verified · 1 not found · 1 weak support
+Integrity: VALID
+Hash:    06096b41c62bb963b24c9e74690fc180e124d0b981622c1a0389e32eeaa33401
+exit code: 0
+
+$ python -m unittest discover -s tests
+.........s.........
+----------------------------------------------------------------------
+Ran 19 tests in 0.010s
+
+OK (skipped=1)
+exit code: 0
+
+$ python benchmark/run_benchmark.py
+Praman benchmark
+  extraction F1:              100.00%  (20 cases)
+  verification accuracy:      100.00%  (9 cases)
+  support accuracy:           100.00%  (12 cases)
+  tamper rejection:           100.00%  (10 mutations)
+  ambiguity detection:        100.00%  (1 case)
+  deterministic verdicts:     True
+  known limits:               3 probes (not gated)
+  gate:                       PASS
+  results:                    benchmark/results.json
+exit code: 0

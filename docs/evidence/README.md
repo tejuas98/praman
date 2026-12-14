@@ -5,6 +5,8 @@ compare a local run with the claims in the README and the submission.
 
 | File | Command | Result |
 |---|---|---|
+| `clean-install.log` | fresh clone, `pip install -e .`, demo, receipt, tests, benchmark | demo `FAIL` exit 1; 19 tests, 1 skip; gate `PASS` |
+| `clean-install-mcp.log` | `pip install -e ".[mcp]"`, stdio example, tests | example `VALID`; 25 tests pass |
 | `demo.log` | `praman demo --fail-on-unverified` | `Status: FAIL`, exit 1 |
 | `tests-mcp.log` | `python -m unittest discover -s tests -v` with the MCP extra | 25 tests pass |
 | `benchmark.log` | `python3 benchmark/run_benchmark.py` | gate `PASS`, fixture counts printed |
